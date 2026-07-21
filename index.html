@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<meta name="theme-color" content="#006b26"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="SC Fortune"/>
+<meta name="description" content="Generador de combinaciones Mega-Sena con analisis historico oficial"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<title>Santa Claus Fortune - Mega-Sena</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script>
+tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-secondary":"#ffffff","surface-container-low":"#f3f4f5","error":"#ba1a1a","surface-bright":"#f8f9fa","primary":"#006b26","surface":"#f8f9fa","surface-variant":"#e1e3e4","tertiary-container":"#ca426d","surface-container-high":"#e7e8e9","outline":"#6e7b6b","on-secondary-container":"#6e5c00","inverse-on-surface":"#f0f1f2","primary-fixed":"#7efc8e","on-background":"#191c1d","inverse-surface":"#2e3132","on-primary-container":"#f7fff2","tertiary":"#a92955","primary-container":"#008732","outline-variant":"#bdcab9","secondary":"#705d00","on-surface-variant":"#3e4a3c","background":"#f8f9fa","surface-container":"#edeeef","surface-container-highest":"#e1e3e4","on-primary":"#ffffff","on-surface":"#191c1d","on-tertiary":"#ffffff","secondary-fixed":"#ffe16d","surface-container-lowest":"#ffffff","on-error":"#ffffff","secondary-fixed-dim":"#e9c400","surface-dim":"#d9dadb","secondary-container":"#fcd400"},"borderRadius":{"DEFAULT":".25rem",lg:".5rem",xl:".75rem",full:"9999px"},"spacing":{"container-margin":"20px","stack-lg":"32px","stack-sm":"8px","stack-md":"16px","gutter":"16px"},"fontFamily":{inter:["Inter"]},"fontSize":{"title-md":["18px",{lineHeight:"24px",fontWeight:"600"}],"headline-lg-mobile":["24px",{lineHeight:"32px",fontWeight:"600"}],"body-md":["16px",{lineHeight:"24px",fontWeight:"400"}],"display-lg":["48px",{lineHeight:"56px",letterSpacing:"-.02em",fontWeight:"700"}],"headline-lg":["32px",{lineHeight:"40px",letterSpacing:"-.01em",fontWeight:"600"}],"label-sm":["12px",{lineHeight:"16px",letterSpacing:".05em",fontWeight:"500"}]}}}}
+</script>
+<style>
+*{box-sizing:border-box}
+body{font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;min-height:max(884px,100dvh)}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;display:inline-block;vertical-align:middle}
+.switch{position:relative;display:inline-block;width:52px;height:32px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#bdcab9;transition:.4s;border-radius:34px}
+.slider:before{position:absolute;content:"";height:24px;width:24px;left:4px;bottom:4px;background:#fff;transition:.4s;border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.1)}
+input:checked+.slider{background:#006b26}
+input:checked+.slider:before{transform:translateX(20px)}
+.number-ball{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.number-ball:active{transform:scale(.9)}
+.stagger-in{animation:fadeIn .4s ease-out forwards;opacity:0}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.bento-card{transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.bento-card:active{transform:scale(.97)}
+.bar-grow-x{transform-origin:left;animation:barGrowX 1s ease-out forwards}
+@keyframes barGrowX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.page{display:none}.page.active{display:block}
+.nav-btn.active-tab{color:var(--anc);background:var(--abg)}
+.draw-ball{animation:ballPop .4s cubic-bezier(.34,1.56,.64,1) forwards;opacity:0;transform:scale(0)}
+@keyframes ballPop{from{opacity:0;transform:scale(0) rotate(-20deg)}to{opacity:1;transform:scale(1) rotate(0deg)}}
+.gold-ball{background:linear-gradient(135deg,#fcd400,#e9c400)!important;color:#6e5c00!important;border-color:#e9c400!important}
+.animate-item{animation:fadeInScale .3s ease-out forwards;opacity:0}
+@keyframes fadeInScale{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#2e3132;color:#fff;padding:12px 24px;border-radius:12px;font-size:14px;z-index:999;animation:toastIn .3s ease-out;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.active{opacity:1;pointer-events:auto}
+.modal-content{background:#fff;border-radius:20px;padding:24px;max-width:420px;width:92%;max-height:80vh;overflow-y:auto;transform:scale(.9);transition:transform .3s}
+.modal-overlay.active .modal-content{transform:scale(1)}
+.excl-num{display:inline-flex;align-items:center;gap:4px;background:#ffdad6;color:#93000a;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:600}
+.progress-bar{height:6px;background:#e1e3e4;border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#006b26,#61df74);transition:width .3s;border-radius:99px}
+.draw-row{display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;border:1px solid #e1e3e4;background:#fff;transition:background .2s}
+.draw-row:hover{background:#f3f4f5}
+.filter-chip{display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid #bdcab9;background:#fff;cursor:pointer;transition:all .2s}
+.filter-chip.active{background:#006b26;color:#fff;border-color:#006b26}
+.tab-btn{padding:8px 16px;border-radius:12px;font-size:13px;font-weight:600;transition:all .2s;cursor:pointer}
+.tab-btn.active{background:#006b26;color:#fff}
+.tab-btn:not(.active){background:#f3f4f5;color:#3e4a3c}
+.pill{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.03em}
+@keyframes bounce-slow{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.animate-bounce-slow{animation:bounce-slow 3s ease-in-out infinite}
+</style>
+</head>
+<body class="bg-background text-on-surface min-h-screen">
+
+<div id="toast-container"></div>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen" class="fixed inset-0 z-[200] bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 flex flex-col overflow-y-auto">
+  <div class="relative w-full pt-14 pb-10 flex flex-col items-center">
+    <div class="absolute top-0 left-0 w-full h-64 overflow-hidden pointer-events-none">
+      <div class="absolute -top-20 -right-20 w-72 h-72 bg-yellow-400 rounded-full opacity-10 blur-3xl"></div>
+      <div class="absolute top-10 -left-20 w-56 h-56 bg-green-300 rounded-full opacity-10 blur-3xl"></div>
+    </div>
+    <div class="relative z-10 w-24 h-24 bg-white rounded-3xl flex items-center justify-center shadow-2xl mb-5 animate-bounce-slow">
+      <span class="material-symbols-outlined text-green-700 text-5xl" style="font-variation-settings:'FILL' 1">casino</span>
+    </div>
+    <h1 class="relative z-10 text-white text-[26px] font-bold text-center">Santa Claus Fortune</h1>
+    <p class="relative z-10 text-green-200/80 text-[13px] text-center mt-1 max-w-[260px]">Genera combinaciones Mega-Sena con analisis historico oficial</p>
+  </div>
+  <div class="relative z-10 mx-5 mb-8">
+    <div class="bg-white rounded-3xl shadow-2xl p-6 space-y-5">
+      <!-- Tabs -->
+      <div class="flex bg-gray-100 rounded-2xl p-1">
+        <button id="tab-login" class="flex-1 py-2.5 rounded-xl text-[14px] font-semibold bg-green-700 text-white shadow-sm transition-all" onclick="switchAuthTab('login')">Iniciar Sesion</button>
+        <button id="tab-register" class="flex-1 py-2.5 rounded-xl text-[14px] font-semibold text-gray-500 transition-all" onclick="switchAuthTab('register')">Crear Cuenta</button>
+      </div>
+      <!-- Google Button -->
+      <div class="space-y-2">
+        <div class="flex justify-center">
+          <button onclick="triggerGoogleLogin()" class="w-full max-w-[320px] h-12 bg-white border-2 border-gray-200 hover:border-gray-300 hover:shadow-md rounded-full flex items-center justify-center gap-3 transition-all active:scale-[.97]">
+            <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+            <span class="text-[14px] font-semibold text-gray-700">Continuar con Google</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-3 mt-2">
+          <div class="flex-1 h-px bg-gray-200"></div>
+          <span class="text-[11px] text-gray-400 font-medium">o continua con email</span>
+          <div class="flex-1 h-px bg-gray-200"></div>
+        </div>
+      </div>
+      <!-- Login Form -->
+      <div id="form-login" class="space-y-3">
+        <div>
+          <label class="text-[12px] font-semibold text-gray-500 uppercase tracking-wider mb-1 block">Correo electronico</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[20px]">mail</span>
+            <input id="login-email" type="email" placeholder="tu@email.com" class="w-full h-12 pl-10 pr-4 bg-gray-50 border border-gray-200 rounded-xl text-[14px] focus:ring-2 focus:ring-green-600 focus:border-transparent outline-none transition-all"/>
+          </div>
+        </div>
+        <div>
+          <label class="text-[12px] font-semibold text-gray-500 uppercase tracking-wider mb-1 block">Contrasena</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[20px]">lock</span>
+            <input id="login-pass" type="password" placeholder="Minimo 6 caracteres" class="w-full h-12 pl-10 pr-12 bg-gray-50 border border-gray-200 rounded-xl text-[14px] focus:ring-2 focus:ring-green-600 focus:border-transparent outline-none transition-all"/>
+            <button class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" onclick="togglePassVisibility('login-pass',this)"><span class="material-symbols-outlined text-[20px]">visibility_off</span></button>
+          </div>
+        </div>
+        <button class="w-full h-12 bg-green-700 text-white rounded-xl font-semibold text-[15px] flex items-center justify-center gap-2 shadow-lg active:scale-[.97] transition-all" onclick="loginWithEmail()">
+          <span class="material-symbols-outlined text-[20px]">login</span> Iniciar Sesion
+        </button>
+        <p id="login-error" class="text-red-500 text-[12px] text-center hidden"></p>
+      </div>
+      <!-- Register Form -->
+      <div id="form-register" class="space-y-3 hidden">
+        <div>
+          <label class="text-[12px] font-semibold text-gray-500 uppercase tracking-wider mb-1 block">Nombre completo</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[20px]">person</span>
+            <input id="reg-name" type="text" placeholder="Tu nombre" class="w-full h-12 pl-10 pr-4 bg-gray-50 border border-gray-200 rounded-xl text-[14px] focus:ring-2 focus:ring-green-600 focus:border-transparent outline-none transition-all"/>
+          </div>
+        </div>
+        <div>
+          <label class="text-[12px] font-semibold text-gray-500 uppercase tracking-wider mb-1 block">Correo electronico</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[20px]">mail</span>
+            <input id="reg-email" type="email" placeholder="tu@email.com" class="w-full h-12 pl-10 pr-4 bg-gray-50 border border-gray-200 rounded-xl text-[14px] focus:ring-2 focus:ring-green-600 focus:border-transparent outline-none transition-all"/>
+          </div>
+        </div>
+        <div>
+          <label class="text-[12px] font-semibold text-gray-500 uppercase tracking-wider mb-1 block">Contrasena</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[20px]">lock</span>
+            <input id="reg-pass" type="password" placeholder="Minimo 6 caracteres" class="w-full h-12 pl-10 pr-12 bg-gray-50 border border-gray-200 rounded-xl text-[14px] focus:ring-2 focus:ring-green-600 focus:border-transparent outline-none transition-all"/>
+            <button class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" onclick="togglePassVisibility('reg-pass',this)"><span class="material-symbols-outlined text-[20px]">visibility_off</span></button>
+          </div>
+        </div>
+        <div>
+          <label class="text-[12px] font-semibold text-gray-500 uppercase tracking-wider mb-1 block">Confirmar contrasena</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[20px]">lock</span>
+            <input id="reg-pass2" type="password" placeholder="Repite la contrasena" class="w-full h-12 pl-10 pr-4 bg-gray-50 border border-gray-200 rounded-xl text-[14px] focus:ring-2 focus:ring-green-600 focus:border-transparent outline-none transition-all"/>
+          </div>
+        </div>
+        <button class="w-full h-12 bg-green-700 text-white rounded-xl font-semibold text-[15px] flex items-center justify-center gap-2 shadow-lg active:scale-[.97] transition-all" onclick="registerWithEmail()">
+          <span class="material-symbols-outlined text-[20px]">person_add</span> Crear Cuenta
+        </button>
+        <p id="register-error" class="text-red-500 text-[12px] text-center hidden"></p>
+      </div>
+    </div>
+    <div class="text-center mt-5">
+      <button class="text-green-300/70 text-[13px] font-medium underline underline-offset-2" onclick="skipLogin()">Continuar sin cuenta</button>
+    </div>
+  </div>
+</div>
+
+<!-- GOOGLE CLIENT ID SETUP MODAL -->
+<div class="modal-overlay" id="google-setup-modal" onclick="if(event.target===this)closeModal('google-setup-modal')">
+  <div class="modal-content max-w-md max-h-[85vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-[17px] font-bold text-gray-900">Configurar Google Login</h3>
+      <button onclick="closeModal('google-setup-modal')" class="p-1 rounded-full hover:bg-gray-100"><span class="material-symbols-outlined text-[20px]">close</span></button>
+    </div>
+    <div class="space-y-3">
+      <div class="bg-gray-900 text-white rounded-xl p-3">
+        <p class="text-[12px] font-semibold mb-2">Crea tu Client ID de Google:</p>
+        <div class="space-y-2">
+          <div class="flex gap-2 text-[11px] text-gray-300">
+            <span class="w-5 h-5 bg-gray-700 text-white rounded-full flex items-center justify-center font-bold text-[10px] shrink-0">1</span>
+            <p>Ve a <a href="https://console.cloud.google.com/apis/credentials" target="_blank" class="underline font-semibold text-blue-400">console.cloud.google.com/apis/credentials</a></p>
+          </div>
+          <div class="flex gap-2 text-[11px] text-gray-300">
+            <span class="w-5 h-5 bg-gray-700 text-white rounded-full flex items-center justify-center font-bold text-[10px] shrink-0">2</span>
+            <p>Crea un proyecto nuevo o selecciona uno existente</p>
+          </div>
+          <div class="flex gap-2 text-[11px] text-gray-300">
+            <span class="w-5 h-5 bg-gray-700 text-white rounded-full flex items-center justify-center font-bold text-[10px] shrink-0">3</span>
+            <p>Click <b>"Create Credentials"</b> &gt; <b>"OAuth client ID"</b></p>
+          </div>
+          <div class="flex gap-2 text-[11px] text-gray-300">
+            <span class="w-5 h-5 bg-gray-700 text-white rounded-full flex items-center justify-center font-bold text-[10px] shrink-0">4</span>
+            <p>Tipo: <b>"Web application"</b>, agrega tu dominio en Authorized origins</p>
+          </div>
+          <div class="flex gap-2 text-[11px] text-gray-300">
+            <span class="w-5 h-5 bg-gray-700 text-white rounded-full flex items-center justify-center font-bold text-[10px] shrink-0">5</span>
+            <p>Copia el <b>Client ID</b> (termina en .apps.googleusercontent.com)</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <label class="text-[12px] font-semibold text-gray-500 uppercase tracking-wider mb-1 block">Tu Google Client ID</label>
+        <input id="setup-google-cid" type="text" placeholder="123456789-xxxx.apps.googleusercontent.com" class="w-full h-12 px-4 bg-gray-50 border border-gray-200 rounded-xl text-[13px] font-mono focus:ring-2 focus:ring-green-600 focus:border-transparent outline-none transition-all"/>
+      </div>
+      <div class="flex gap-3">
+        <button class="flex-1 py-2.5 rounded-xl bg-gray-200 font-semibold text-[14px]" onclick="closeModal('google-setup-modal')">Cancelar</button>
+        <button class="flex-1 py-2.5 rounded-xl bg-green-700 text-white font-semibold text-[14px] flex items-center justify-center gap-1.5 active:scale-[.97]" onclick="saveGoogleClientId()"><span class="material-symbols-outlined text-[18px]">save</span> Guardar</button>
+      </div>
+      <p id="setup-status" class="text-[12px] text-center hidden"></p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP (hidden until login) -->
+<div id="app-main" class="hidden">
+
+<!-- DRAW DETAIL MODAL -->
+<div class="modal-overlay" id="draw-detail-modal" onclick="if(event.target===this)closeModal('draw-detail-modal')">
+  <div class="modal-content max-w-md">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-[18px] font-bold text-green-700" id="detail-concurso">Concurso #--</h3>
+      <button onclick="closeModal('draw-detail-modal')" class="p-1 rounded-full hover:bg-gray-100"><span class="material-symbols-outlined text-[20px]">close</span></button>
+    </div>
+    <!-- Header info -->
+    <div class="bg-green-50 rounded-2xl p-5 mb-4 text-center border border-green-100">
+      <p class="text-[12px] text-gray-500 font-semibold uppercase tracking-wider mb-1" id="detail-date">--</p>
+      <div class="flex justify-center gap-2.5 my-4" id="detail-balls"></div>
+      <div class="flex justify-center gap-2 flex-wrap" id="detail-tags"></div>
+    </div>
+    <!-- Info cards -->
+    <div class="grid grid-cols-2 gap-2 mb-4" id="detail-info-cards"></div>
+    <!-- Prizes table -->
+    <div class="mb-4">
+      <h4 class="text-[14px] font-bold mb-2 flex items-center gap-1.5"><span class="material-symbols-outlined text-yellow-500 text-[18px]">emoji_events</span> Premiacao</h4>
+      <div class="bg-gray-50 rounded-xl overflow-hidden border border-gray-200" id="detail-prizes"></div>
+    </div>
+    <!-- City / Location -->
+    <div id="detail-location-section" class="hidden mb-4">
+      <h4 class="text-[14px] font-bold mb-2 flex items-center gap-1.5"><span class="material-symbols-outlined text-blue-500 text-[18px]">location_on</span> Sede</h4>
+      <div class="bg-blue-50 rounded-xl p-3 border border-blue-100" id="detail-location"></div>
+    </div>
+    <!-- Actions -->
+    <div class="flex gap-2">
+      <button class="flex-1 py-2.5 rounded-xl bg-green-700 text-white font-semibold text-[13px] flex items-center justify-center gap-1.5 active:scale-95 transition-all" onclick="shareDrawDetail()"><span class="material-symbols-outlined text-[16px]">share</span> Compartir</button>
+      <button class="flex-1 py-2.5 rounded-xl bg-gray-100 font-semibold text-[13px] flex items-center justify-center gap-1.5 active:scale-95 transition-all border border-gray-200" onclick="copyDrawDetail()"><span class="material-symbols-outlined text-[16px]">content_copy</span> Copiar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="modal-overlay" id="share-modal" onclick="if(event.target===this)closeModal('share-modal')">
+  <div class="modal-content">
+    <h3 class="font-[Inter] text-[18px] font-semibold mb-4" data-i18n="share_title">Compartilhar</h3>
+    <div class="space-y-3">
+      <button class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 transition-colors" onclick="shareVia('whatsapp')"><div class="w-10 h-10 rounded-xl bg-green-500 flex items-center justify-center"><span class="material-symbols-outlined text-white">chat</span></div><span class="font-semibold text-[15px]">WhatsApp</span></button>
+      <button class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 transition-colors" onclick="shareVia('telegram')"><div class="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center"><span class="material-symbols-outlined text-white">send</span></div><span class="font-semibold text-[15px]">Telegram</span></button>
+      <button class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 transition-colors" onclick="shareVia('email')"><div class="w-10 h-10 rounded-xl bg-rose-500 flex items-center justify-center"><span class="material-symbols-outlined text-white">email</span></div><span class="font-semibold text-[15px]" data-i18n="email">Correo</span></button>
+      <button class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 transition-colors" onclick="shareVia('copy')"><div class="w-10 h-10 rounded-xl bg-gray-600 flex items-center justify-center"><span class="material-symbols-outlined text-white">content_copy</span></div><span class="font-semibold text-[15px]" data-i18n="copy_clip">Copiar</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="modal-overlay" id="export-modal" onclick="if(event.target===this)closeModal('export-modal')">
+  <div class="modal-content">
+    <h3 class="font-[Inter] text-[18px] font-semibold mb-4" data-i18n="export_title">Exportar</h3>
+    <div class="space-y-3">
+      <button class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 transition-colors" onclick="exportAs('csv')"><div class="w-10 h-10 rounded-xl bg-green-600 flex items-center justify-center"><span class="material-symbols-outlined text-white">table_chart</span></div><div class="text-left"><p class="font-semibold text-[15px]">CSV</p><p class="text-xs text-gray-500">Spreadsheet</p></div></button>
+      <button class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 transition-colors" onclick="exportAs('txt')"><div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center"><span class="material-symbols-outlined text-white">description</span></div><div class="text-left"><p class="font-semibold text-[15px]">TXT</p><p class="text-xs text-gray-500">Texto plano</p></div></button>
+      <button class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 transition-colors" onclick="exportAs('pdf')"><div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center"><span class="material-symbols-outlined text-white">picture_as_pdf</span></div><div class="text-left"><p class="font-semibold text-[15px]">PDF</p><p class="text-xs text-gray-500">Documento</p></div></button>
+      <button class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 transition-colors" onclick="exportAs('json')"><div class="w-10 h-10 rounded-xl bg-amber-600 flex items-center justify-center"><span class="material-symbols-outlined text-white">data_object</span></div><div class="text-left"><p class="font-semibold text-[15px]">JSON</p><p class="text-xs text-gray-500">Backup</p></div></button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTE MODAL -->
+<div class="modal-overlay" id="note-modal" onclick="if(event.target===this)closeModal('note-modal')">
+  <div class="modal-content">
+    <h3 class="font-[Inter] text-[18px] font-semibold mb-4" data-i18n="add_note">Nota</h3>
+    <textarea id="note-input" class="w-full h-24 p-3 rounded-xl bg-gray-100 border border-gray-200 focus:ring-2 focus:ring-green-700 text-[15px] resize-none outline-none" placeholder="Nota..."></textarea>
+    <div class="flex gap-3 mt-4">
+      <button class="flex-1 py-3 rounded-xl bg-gray-200 font-semibold" onclick="closeModal('note-modal')" data-i18n="cancel">Cancelar</button>
+      <button class="flex-1 py-3 rounded-xl bg-green-700 text-white font-semibold" onclick="saveNote()" data-i18n="save">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md shadow-sm h-14 flex items-center justify-between px-5">
+  <button class="text-green-700 active:scale-95 transition-transform" onclick="navigateTo('settings')"><span class="material-symbols-outlined">menu</span></button>
+  <h1 class="text-[20px] font-bold tracking-tight text-green-700">Santa Claus Fortune</h1>
+  <div id="header-avatar" class="w-9 h-9 rounded-full bg-green-700 flex items-center justify-center overflow-hidden cursor-pointer" onclick="navigateTo('settings')"><span class="material-symbols-outlined text-white text-lg">person</span></div>
+</header>
+
+<!-- MAIN -->
+<main class="pt-[72px] pb-24 px-5 max-w-2xl mx-auto">
+
+<!-- HOME -->
+<div id="page-home" class="page active space-y-6">
+  <div class="flex flex-col items-center py-6 space-y-3">
+    <div class="w-32 h-32 bg-green-700 rounded-3xl flex items-center justify-center shadow-xl"><span class="material-symbols-outlined text-white text-6xl" style="font-variation-settings:'FILL' 1">casino</span></div>
+    <h2 class="text-[24px] font-bold text-green-700">Santa Claus Fortune</h2>
+    <p class="text-[15px] text-gray-500" data-i18n="tagline">Sorte, calculada com precisao.</p>
+  </div>
+  <div class="relative overflow-hidden bg-green-700 text-white p-7 rounded-3xl shadow-xl cursor-pointer active:scale-[.98] transition-all" onclick="navigateTo('generate')">
+    <div class="absolute -right-10 -top-10 w-40 h-40 bg-yellow-400 rounded-full opacity-30 blur-3xl"></div>
+    <div class="relative z-10 flex flex-col items-center text-center space-y-4">
+      <div class="bg-white/20 p-3 rounded-full"><span class="material-symbols-outlined text-[36px]" style="font-variation-settings:'FILL' 1">casino</span></div>
+      <div><h2 class="text-[22px] font-bold" data-i18n="generate_games">Gerar Jogos</h2><p class="text-white/80 text-[14px]" data-i18n="generate_desc">Combine sua intuicao com analise estatistica.</p></div>
+      <div class="bg-yellow-400 text-yellow-900 font-semibold px-8 py-3 rounded-full" data-i18n="generate_now">Gerar Agora</div>
+    </div>
+  </div>
+  <div class="grid grid-cols-2 gap-3">
+    <div class="bento-card bg-white p-4 rounded-2xl shadow-sm border border-gray-200 flex flex-col justify-between aspect-square cursor-pointer" onclick="navigateTo('draws')">
+      <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center"><span class="material-symbols-outlined">emoji_events</span></div>
+      <div><p class="font-semibold text-[15px]" data-i18n="official_draws">Sorteos Oficiales</p><p class="text-[11px] text-gray-500" data-i18n="draws_desc">Resultados da Caixa</p></div>
+    </div>
+    <div class="bento-card bg-white p-4 rounded-2xl shadow-sm border border-gray-200 flex flex-col justify-between aspect-square cursor-pointer" onclick="navigateTo('analytics')">
+      <div class="w-10 h-10 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center"><span class="material-symbols-outlined">query_stats</span></div>
+      <div><p class="font-semibold text-[15px]" data-i18n="deep_analytics">Analisis Profundo</p><p class="text-[11px] text-gray-500" data-i18n="analytics_desc">Tendencias historicas</p></div>
+    </div>
+    <div class="bento-card bg-white p-4 rounded-2xl shadow-sm border border-gray-200 flex flex-col justify-between aspect-square cursor-pointer" onclick="navigateTo('stats')">
+      <div class="w-10 h-10 bg-green-50 text-green-700 rounded-xl flex items-center justify-center"><span class="material-symbols-outlined">leaderboard</span></div>
+      <div><p class="font-semibold text-[15px]" data-i18n="statistics">Mis Estadisticas</p><p class="text-[11px] text-gray-500" data-i18n="ball_analysis">Juegos generados</p></div>
+    </div>
+    <div class="bento-card bg-white p-4 rounded-2xl shadow-sm border border-gray-200 flex flex-col justify-between aspect-square cursor-pointer" onclick="navigateTo('history')">
+      <div class="w-10 h-10 bg-rose-50 text-rose-500 rounded-xl flex items-center justify-center"><span class="material-symbols-outlined">history</span></div>
+      <div><p class="font-semibold text-[15px]" data-i18n="history">Historial</p><p class="text-[11px] text-gray-500" data-i18n="my_games">Meus jogos</p></div>
+    </div>
+  </div>
+  <div id="last-draw-section" class="bg-gray-100 p-5 rounded-3xl space-y-3 border border-gray-200/60">
+    <div class="flex justify-between items-center"><h3 class="font-semibold text-gray-600 text-[15px]" data-i18n="last_result">Ultimo Sorteo</h3><span class="text-[12px] text-green-700 font-bold" id="last-draw-concurso">--</span></div>
+    <div class="flex justify-between items-center" id="last-draw-balls"></div>
+  </div>
+  <div class="bg-gray-100 rounded-xl p-4 border border-gray-200/60 text-center space-y-1">
+    <p class="text-[11px] text-gray-400 leading-relaxed font-medium" data-i18n="disclaimer">Esta aplicacion gera combinacoes aleatorias com fins informativos. Os sorteios da Mega-Sena sao 100% aleatorios. Jogue com responsabilidade.</p>
+  </div>
+</div>
+
+<!-- GENERATE -->
+<div id="page-generate" class="page space-y-5">
+  <div><h2 class="text-[22px] font-bold mb-1" data-i18n="configure_game">Configurar Jogo</h2><p class="text-[14px] text-gray-500" data-i18n="define_params">Defina seus parametros.</p></div>
+  <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200 space-y-4">
+    <div><div class="flex justify-between items-center mb-2"><label class="font-semibold text-[15px]" data-i18n="num_games">Juegos</label><span class="text-[14px] font-bold text-green-700 bg-green-50 px-2.5 py-0.5 rounded-full" id="val-games">10</span></div><input class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-green-700" id="slider-games" max="50" min="1" type="range" value="10"/></div>
+    <div><div class="flex justify-between items-center mb-2"><label class="font-semibold text-[15px]" data-i18n="nums_per_game">Numeros por jogo</label><span class="text-[14px] font-bold text-green-700 bg-green-50 px-2.5 py-0.5 rounded-full" id="val-numbers">6</span></div><input class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-green-700" id="slider-numbers" max="20" min="6" type="range" value="6"/></div>
+    <button class="w-full py-3 rounded-xl bg-green-50 text-green-700 font-semibold flex items-center justify-center gap-2 active:scale-95 transition-all" onclick="togglePanel('advanced-panel')"><span class="material-symbols-outlined text-[20px]">tune</span><span data-i18n="advanced_gen">Generador Avanzado</span><span class="material-symbols-outlined text-[18px]" id="adv-arrow">expand_more</span></button>
+  </div>
+  <div id="advanced-panel" class="hidden bg-white rounded-xl p-4 shadow-sm border border-gray-200 space-y-4">
+    <div><div class="flex justify-between items-center mb-1"><label class="text-[14px] font-semibold" data-i18n="max_consec">Max consecutivos</label><span class="text-[13px] font-bold text-green-700" id="val-consec">0</span></div><input class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-green-700" id="slider-consec" max="10" min="0" type="range" value="0"/><p class="text-[11px] text-gray-400">0 = sin restriccion</p></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="text-[13px] font-semibold block mb-1">Pares</label><select id="sel-even" class="w-full p-2 rounded-xl bg-gray-100 border border-gray-200 text-[13px]"><option value="auto">Auto</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div>
+      <div><label class="text-[13px] font-semibold block mb-1">Impares</label><select id="sel-odd" class="w-full p-2 rounded-xl bg-gray-100 border border-gray-200 text-[13px]"><option value="auto">Auto</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="text-[13px] font-semibold block mb-1">Bajos (1-30)</label><select id="sel-low" class="w-full p-2 rounded-xl bg-gray-100 border border-gray-200 text-[13px]"><option value="auto">Auto</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div>
+      <div><label class="text-[13px] font-semibold block mb-1">Altos (31-60)</label><select id="sel-high" class="w-full p-2 rounded-xl bg-gray-100 border border-gray-200 text-[13px]"><option value="auto">Auto</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div>
+    </div>
+    <div><label class="text-[13px] font-semibold block mb-2" data-i18n="exclude_nums">Excluir numeros</label><div id="exclude-display" class="flex flex-wrap gap-1 mb-2"></div><div class="grid grid-cols-10 gap-1" id="exclude-grid"></div></div>
+    <div><label class="text-[13px] font-semibold block mb-2" data-i18n="include_fav">Incluir favoritos</label><div id="fav-display" class="flex flex-wrap gap-1 mb-2"></div><div class="grid grid-cols-10 gap-1" id="fav-grid"></div></div>
+    <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="chk-avoid-repeats" class="w-4 h-4 accent-green-700 rounded"/><span class="text-[13px] font-semibold" data-i18n="avoid_repeats">Evitar repetir juegos guardados</span></label>
+    <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="chk-avoid-recent" class="w-4 h-4 accent-green-700 rounded"/><span class="text-[13px] font-semibold" data-i18n="avoid_recent">Evitar numeros recientes</span></label>
+    <div><div class="flex justify-between items-center mb-1"><label class="text-[13px] font-semibold" data-i18n="randomness">Aleatoriedad</label><span class="text-[12px] text-green-700 font-bold" id="val-random">50%</span></div><input class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-green-700" id="slider-random" max="100" min="0" type="range" value="50"/></div>
+  </div>
+  <button class="w-full h-14 bg-green-700 text-white rounded-xl font-semibold text-[17px] flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-all" onclick="generateGames()"><span class="material-symbols-outlined">casino</span><span data-i18n="generate">Gerar</span></button>
+  <div class="space-y-4" id="results-container"><div class="flex flex-col items-center justify-center py-12 text-center opacity-60" id="empty-state"><span class="material-symbols-outlined text-6xl mb-4">auto_awesome</span><p class="text-[15px] text-gray-500" data-i18n="empty_hint">Ajuste y clique em Gerar.</p></div></div>
+</div>
+
+<!-- OFFICIAL DRAWS -->
+<div id="page-draws" class="page space-y-4">
+  <div class="flex items-center justify-between">
+    <div><h2 class="text-[22px] font-bold" data-i18n="official_draws">Sorteos Oficiales</h2><p class="text-[13px] text-gray-500" id="draws-count-label">0 concursos</p></div>
+    <button class="h-9 px-4 rounded-xl bg-green-700 text-white text-[13px] font-semibold flex items-center gap-1.5 active:scale-95 transition-all" onclick="syncDraws()"><span class="material-symbols-outlined text-[18px]" id="sync-icon">sync</span><span data-i18n="sync">Sincronizar</span></button>
+  </div>
+  <div id="sync-progress" class="hidden"><div class="progress-bar"><div class="progress-fill" id="sync-bar" style="width:0%"></div></div><p class="text-[12px] text-gray-500 mt-1 text-center" id="sync-status"></p></div>
+  <div class="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1" id="draw-filters">
+    <button class="filter-chip active" onclick="filterDraws('all',this)">Todos</button>
+    <button class="filter-chip" onclick="filterDraws('last10',this)">Ultimos 10</button>
+    <button class="filter-chip" onclick="filterDraws('last50',this)">Ultimos 50</button>
+    <button class="filter-chip" onclick="filterDraws('thisYear',this)">Este Ano</button>
+  </div>
+  <input class="w-full h-10 px-4 bg-gray-100 border-none rounded-xl focus:ring-2 focus:ring-green-700 text-[14px] outline-none" placeholder="Buscar concurso..." type="number" id="draw-search" oninput="filterDrawsBySearch()"/>
+  <div class="space-y-2" id="draws-container"></div>
+  <div id="draws-empty" class="hidden text-center py-16"><span class="material-symbols-outlined text-5xl text-gray-300 mb-3">cloud_off</span><p class="text-gray-500 text-[14px]">No hay sorteos sincronizados.</p><p class="text-gray-400 text-[12px] mt-1">Presione Sincronizar para descargar desde la API de Caixa.</p></div>
+  <div class="bg-gray-100 rounded-xl p-3 border border-gray-200/60 text-center"><p class="text-[10px] text-gray-400" data-i18n="transparency">Los resultados provienen de la API oficial de Loterias Caixa. Las estadisticas son informativas y no predicen resultados.</p></div>
+</div>
+
+<!-- DEEP ANALYTICS -->
+<div id="page-analytics" class="page space-y-5">
+  <div><h2 class="text-[22px] font-bold text-purple-600" data-i18n="deep_analytics">Analisis Profundo</h2><p class="text-[13px] text-gray-500" data-i18n="analytics_desc">Tendencias de todos los sorteos oficiales.</p></div>
+  <div id="analytics-empty" class="hidden text-center py-12"><span class="material-symbols-outlined text-5xl text-gray-300 mb-3">query_stats</span><p class="text-gray-500 text-[14px]">Sincronice sorteos oficiales primero.</p><button class="mt-4 px-6 py-2.5 bg-green-700 text-white rounded-full font-semibold text-[13px]" onclick="navigateTo('draws')">Ir a Sorteos</button></div>
+  <div id="analytics-content" class="space-y-5">
+    <!-- Tabs -->
+    <div class="flex gap-2 overflow-x-auto pb-1"><button class="tab-btn active" onclick="switchAnalyticsTab('frequency',this)">Frecuencia</button><button class="tab-btn" onclick="switchAnalyticsTab('patterns',this)">Patrones</button><button class="tab-btn" onclick="switchAnalyticsTab('pairs',this)">Parejas</button><button class="tab-btn" onclick="switchAnalyticsTab('trends',this)">Tendencias</button></div>
+    <!-- Frequency Tab -->
+    <div id="tab-frequency" class="analytics-tab space-y-4">
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200"><h3 class="font-semibold text-[15px] mb-3 flex items-center gap-2"><span class="material-symbols-outlined text-green-700 text-[20px]">trending_up</span> Top 10 Frecuentes</h3><div class="grid grid-cols-5 gap-3" id="deep-hot10"></div></div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200"><h3 class="font-semibold text-[15px] mb-3 flex items-center gap-2"><span class="material-symbols-outlined text-blue-500 text-[20px]">ac_unit</span> Top 10 Menos Frecuentes</h3><div class="grid grid-cols-5 gap-3" id="deep-cold10"></div></div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200"><h3 class="font-semibold text-[15px] mb-3">Tabla Completa de Frecuencia</h3><div class="max-h-[400px] overflow-y-auto space-y-[3px]" id="deep-freq-table"></div></div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200"><h3 class="font-semibold text-[15px] mb-3">Tiempo Desde Ultima Aparicion</h3><div class="grid grid-cols-5 gap-2" id="deep-since-last"></div></div>
+    </div>
+    <!-- Patterns Tab -->
+    <div id="tab-patterns" class="analytics-tab hidden space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200 text-center"><div class="relative w-20 h-20 mx-auto mb-3"><svg class="w-full h-full -rotate-90" viewBox="0 0 36 36"><path class="text-gray-200 stroke-current" d="M18 2.0845a15.9155 15.9155 0 010 31.831 15.9155 15.9155 0 010-31.831" fill="none" stroke-width="4"/><path class="text-green-700 stroke-current" d="M18 2.0845a15.9155 15.9155 0 010 31.831 15.9155 15.9155 0 010-31.831" fill="none" stroke-dasharray="50,100" stroke-linecap="round" stroke-width="4" id="deep-even-circle"/></svg><div class="absolute inset-0 flex items-center justify-center"><span class="font-bold text-green-700 text-[16px]" id="deep-even-pct">--%</span></div></div><p class="text-[12px] font-semibold text-gray-500 uppercase">Pares</p></div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200 text-center"><div class="relative w-20 h-20 mx-auto mb-3"><svg class="w-full h-full -rotate-90" viewBox="0 0 36 36"><path class="text-gray-200 stroke-current" d="M18 2.0845a15.9155 15.9155 0 010 31.831 15.9155 15.9155 0 010-31.831" fill="none" stroke-width="4"/><path class="text-purple-500 stroke-current" d="M18 2.0845a15.9155 15.9155 0 010 31.831 15.9155 15.9155 0 010-31.831" fill="none" stroke-dasharray="50,100" stroke-linecap="round" stroke-width="4" id="deep-odd-circle"/></svg><div class="absolute inset-0 flex items-center justify-center"><span class="font-bold text-purple-500 text-[16px]" id="deep-odd-pct">--%</span></div></div><p class="text-[12px] font-semibold text-gray-500 uppercase">Impares</p></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200 text-center"><div class="text-[28px] font-bold text-green-700" id="deep-low-pct">--%</div><p class="text-[12px] font-semibold text-gray-500 uppercase">Bajos (1-30)</p></div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200 text-center"><div class="text-[28px] font-bold text-orange-500" id="deep-high-pct">--%</div><p class="text-[12px] font-semibold text-gray-500 uppercase">Altos (31-60)</p></div>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200"><h3 class="font-semibold text-[15px] mb-3">Distribucion por Decadas</h3><div class="space-y-3" id="deep-decade-chart"></div></div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200"><h3 class="font-semibold text-[15px] mb-3">Suma Promedio por Sorteo</h3><div class="flex items-center gap-3"><div class="text-[32px] font-bold text-green-700" id="deep-avg-sum">--</div><p class="text-[12px] text-gray-500">Promedio de la suma de los 6 numeros</p></div></div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200"><h3 class="font-semibold text-[15px] mb-3">Consecutivos Promedio por Sorteo</h3><div class="flex items-center gap-3"><div class="text-[32px] font-bold text-purple-500" id="deep-avg-consec">--</div><p class="text-[12px] text-gray-500">Pares de numeros consecutivos promedio</p></div></div>
+    </div>
+    <!-- Pairs Tab -->
+    <div id="tab-pairs" class="analytics-tab hidden space-y-4">
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200"><h3 class="font-semibold text-[15px] mb-3">Numeros que mas aparecen Juntos</h3><div class="space-y-2" id="deep-top-pairs"></div></div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200"><h3 class="font-semibold text-[15px] mb-3">Comparacion Sorteos Consecutivos</h3><div class="space-y-2" id="deep-consecutive-compare"></div><p class="text-[11px] text-gray-400 mt-2">Numeros repetidos entre sorteos consecutivos</p></div>
+    </div>
+    <!-- Trends Tab -->
+    <div id="tab-trends" class="analytics-tab hidden space-y-4">
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200"><h3 class="font-semibold text-[15px] mb-3">Tendencia de Sumas (Ultimos 50)</h3><div class="h-40 flex items-end gap-[2px]" id="deep-sum-trend"></div></div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200"><h3 class="font-semibold text-[15px] mb-3">Numeros Calientes Recientes (Ultimos 20 sorteos)</h3><div class="flex flex-wrap gap-2" id="deep-recent-hot"></div></div>
+    </div>
+    <!-- Filter by date range -->
+    <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200 space-y-3"><h3 class="font-semibold text-[15px]">Filtrar por Rango</h3><div class="grid grid-cols-2 gap-3"><div><label class="text-[12px] font-semibold text-gray-500 block mb-1">Desde concurso</label><input type="number" id="filter-from" class="w-full p-2 rounded-xl bg-gray-100 border border-gray-200 text-[13px]" placeholder="1"/></div><div><label class="text-[12px] font-semibold text-gray-500 block mb-1">Hasta concurso</label><input type="number" id="filter-to" class="w-full p-2 rounded-xl bg-gray-100 border border-gray-200 text-[13px]" placeholder="2650"/></div></div><button class="w-full py-2.5 bg-purple-500 text-white rounded-xl font-semibold text-[13px] active:scale-95 transition-all" onclick="applyAnalyticsFilter()">Aplicar Filtro</button></div>
+    <div class="bg-gray-100 rounded-xl p-3 border border-gray-200/60 text-center"><p class="text-[10px] text-gray-400" data-i18n="transparency">Estas estadisticas se basan en resultados historicos reales y NO permiten predecir futuros sorteos. Son puramente informativas.</p></div>
+  </div>
+</div>
+
+<!-- MY STATS -->
+<div id="page-stats" class="page space-y-5">
+  <div><h2 class="text-[22px] font-bold text-green-700" data-i18n="statistics">Mis Estadisticas</h2><p class="text-[13px] text-gray-500" data-i18n="stats_desc">Analisis de tus juegos generados.</p></div>
+  <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-200"><div class="flex items-center justify-between mb-4"><h3 class="font-semibold text-[15px] flex items-center gap-2"><span class="material-symbols-outlined text-green-700 text-[20px]">trending_up</span> Hot Numbers</h3><span class="text-[11px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded">Tus Juegos</span></div><div class="grid grid-cols-5 gap-3" id="my-hot-chart"></div></div>
+  <div class="grid grid-cols-2 gap-3">
+    <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200 text-center"><div class="relative w-20 h-20 mx-auto mb-3"><svg class="w-full h-full -rotate-90" viewBox="0 0 36 36"><path class="text-gray-200 stroke-current" d="M18 2.0845a15.9155 15.9155 0 010 31.831 15.9155 15.9155 0 010-31.831" fill="none" stroke-width="4"/><path class="text-green-700 stroke-current" d="M18 2.0845a15.9155 15.9155 0 010 31.831 15.9155 15.9155 0 010-31.831" fill="none" stroke-dasharray="50,100" stroke-linecap="round" stroke-width="4" id="my-even-circle"/></svg><div class="absolute inset-0 flex items-center justify-center"><span class="font-bold text-green-700" id="my-even-pct">50%</span></div></div><p class="text-[12px] font-semibold text-gray-500 uppercase">Pares</p></div>
+    <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200 text-center"><div class="relative w-20 h-20 mx-auto mb-3"><svg class="w-full h-full -rotate-90" viewBox="0 0 36 36"><path class="text-gray-200 stroke-current" d="M18 2.0845a15.9155 15.9155 0 010 31.831 15.9155 15.9155 0 010-31.831" fill="none" stroke-width="4"/><path class="text-orange-400 stroke-current" d="M18 2.0845a15.9155 15.9155 0 010 31.831 15.9155 15.9155 0 010-31.831" fill="none" stroke-dasharray="50,100" stroke-linecap="round" stroke-width="4" id="my-odd-circle"/></svg><div class="absolute inset-0 flex items-center justify-center"><span class="font-bold text-orange-400" id="my-odd-pct">50%</span></div></div><p class="text-[12px] font-semibold text-gray-500 uppercase">Impares</p></div>
+  </div>
+  <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200"><h3 class="font-semibold text-[15px] mb-4">Decade Distribution</h3><div class="space-y-3" id="my-decade-chart"></div></div>
+  <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200"><h3 class="font-semibold text-[15px] mb-2">Suma Promedio</h3><div class="flex items-center gap-3"><div class="text-[28px] font-bold text-green-700" id="my-avg-sum">--</div><p class="text-[12px] text-gray-500">Promedio de suma de numeros</p></div></div>
+</div>
+
+<!-- HISTORY -->
+<div id="page-history" class="page space-y-3">
+  <div class="flex gap-2">
+    <div class="relative flex-1"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">search</span><input class="w-full h-10 pl-9 pr-3 bg-gray-100 border-none rounded-xl focus:ring-2 focus:ring-green-700 text-[14px] outline-none" placeholder="Buscar..." type="text" id="history-search" oninput="filterHistory()"/></div>
+    <button class="h-10 w-10 rounded-xl bg-gray-100 flex items-center justify-center border border-gray-200" onclick="openModal('export-modal')" title="Exportar"><span class="material-symbols-outlined text-[18px]">download</span></button>
+  </div>
+  <div class="space-y-2" id="history-container"></div>
+  <div class="hidden flex-col items-center justify-center py-16 text-center" id="history-empty"><span class="material-symbols-outlined text-5xl text-gray-300 mb-3">hourglass_empty</span><h2 class="text-[20px] font-bold mb-1" data-i18n="no_history">Sin historial?</h2><p class="text-gray-500 text-[14px] mb-5" data-i18n="no_history_desc">Tus numeros apareceran aqui.</p><button class="px-6 py-2.5 bg-green-700 text-white rounded-full font-semibold text-[13px] active:scale-95" onclick="navigateTo('generate')" data-i18n="generate_numbers">Generar</button></div>
+</div>
+
+<!-- SETTINGS -->
+<div id="page-settings" class="page space-y-5">
+  <div id="settings-user-card" class="flex flex-col items-center space-y-2">
+    <div id="settings-avatar-lg" class="w-16 h-16 rounded-full bg-green-700 flex items-center justify-center overflow-hidden shadow-lg ring-4 ring-green-100"><span class="material-symbols-outlined text-white text-2xl">person</span></div>
+    <div class="text-center">
+      <h2 class="font-bold text-[17px]" id="settings-user-name-lg">Usuario</h2>
+      <p class="text-[12px] text-gray-500" id="settings-user-email-lg">-</p>
+      <span class="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 bg-green-50 text-green-700 text-[10px] font-semibold rounded-full border border-green-200"><span class="material-symbols-outlined text-[12px]">verified</span> <span id="settings-user-provider">-</span></span>
+    </div>
+  </div>
+  <div class="space-y-3">
+    <p class="text-[11px] text-gray-400 uppercase font-semibold tracking-wider px-1">General</p>
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200">
+      <div class="flex items-center justify-between p-4"><div class="flex items-center gap-3"><div class="w-9 h-9 flex items-center justify-center rounded-lg bg-orange-50 text-orange-500"><span class="material-symbols-outlined text-[20px]">dark_mode</span></div><div><p class="font-semibold text-[15px]" data-i18n="theme">Tema</p><p class="text-[11px] text-gray-500">Claro / Escuro</p></div></div><label class="switch"><input id="theme-toggle" type="checkbox" onchange="toggleTheme()"/><span class="slider"></span></label></div>
+      <div class="h-px bg-gray-100 mx-4"></div>
+      <button class="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors" onclick="cycleLang()"><div class="flex items-center gap-3"><div class="w-9 h-9 flex items-center justify-center rounded-lg bg-green-50 text-green-700"><span class="material-symbols-outlined text-[20px]">translate</span></div><div class="text-left"><p class="font-semibold text-[15px]" data-i18n="language">Idioma</p><p class="text-[11px] text-gray-500" id="current-lang-name">Portugues</p></div></div><span class="material-symbols-outlined text-gray-400 text-[20px]">chevron_right</span></button>
+    </div>
+    <p class="text-[11px] text-gray-400 uppercase font-semibold tracking-wider px-1 mt-3">Datos</p>
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200">
+      <button class="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors" onclick="openModal('export-modal')"><div class="flex items-center gap-3"><div class="w-9 h-9 flex items-center justify-center rounded-lg bg-blue-50 text-blue-500"><span class="material-symbols-outlined text-[20px]">download</span></div><div class="text-left"><p class="font-semibold text-[15px]" data-i18n="export">Exportar</p><p class="text-[11px] text-gray-500">CSV, TXT, PDF, JSON</p></div></div><span class="material-symbols-outlined text-gray-400 text-[20px]">chevron_right</span></button>
+      <div class="h-px bg-gray-100 mx-4"></div>
+      <button class="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors" onclick="backupData()"><div class="flex items-center gap-3"><div class="w-9 h-9 flex items-center justify-center rounded-lg bg-green-50 text-green-700"><span class="material-symbols-outlined text-[20px]">backup</span></div><div class="text-left"><p class="font-semibold text-[15px]" data-i18n="backup">Respaldo</p><p class="text-[11px] text-gray-500">Descargar backup</p></div></div><span class="material-symbols-outlined text-gray-400 text-[20px]">chevron_right</span></button>
+      <div class="h-px bg-gray-100 mx-4"></div>
+      <button class="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors" onclick="restoreData()"><div class="flex items-center gap-3"><div class="w-9 h-9 flex items-center justify-center rounded-lg bg-purple-50 text-purple-500"><span class="material-symbols-outlined text-[20px]">restore</span></div><div class="text-left"><p class="font-semibold text-[15px]" data-i18n="restore">Restaurar</p><p class="text-[11px] text-gray-500">Cargar backup</p></div></div><span class="material-symbols-outlined text-gray-400 text-[20px]">chevron_right</span></button>
+      <div class="h-px bg-gray-100 mx-4"></div>
+      <button class="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors" onclick="clearAllData()"><div class="flex items-center gap-3"><div class="w-9 h-9 flex items-center justify-center rounded-lg bg-red-50 text-red-500"><span class="material-symbols-outlined text-[20px]">delete_forever</span></div><div class="text-left"><p class="font-semibold text-[15px] text-red-500" data-i18n="clear_all">Limpiar Todo</p><p class="text-[11px] text-gray-500">Eliminar todo</p></div></div><span class="material-symbols-outlined text-gray-400 text-[20px]">chevron_right</span></button>
+    </div>
+    <p class="text-[11px] text-gray-400 uppercase font-semibold tracking-wider px-1 mt-3">Cuenta</p>
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200">
+      <button class="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors" onclick="logoutGoogle()"><div class="flex items-center gap-3"><div class="w-9 h-9 flex items-center justify-center rounded-lg bg-red-50 text-red-500"><span class="material-symbols-outlined text-[20px]">logout</span></div><div class="text-left"><p class="font-semibold text-[15px] text-red-500">Cerrar sesion</p><p class="text-[11px] text-gray-500">Salir de tu cuenta Google</p></div></div><span class="material-symbols-outlined text-gray-400 text-[20px]">chevron_right</span></button>
+    </div>
+  </div>
+  <div class="bg-gray-100 rounded-xl p-3 border border-gray-200/60 text-center"><p class="text-[10px] text-gray-400" data-i18n="disclaimer">Combinaciones aleatorias con fines informativos. Los sorteos son 100% aleatorios. Juegue con responsabilidad.</p></div>
+  <p class="text-center text-[11px] text-gray-300 pt-1">Santa Claus Fortune 2024</p>
+  <input type="file" id="restore-file" accept=".json" class="hidden" onchange="handleRestore(event)"/>
+</div>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="fixed bottom-0 w-full z-50 bg-white/90 backdrop-blur-lg rounded-t-xl shadow-[0_-2px_10px_rgba(0,0,0,.05)] h-[72px] flex justify-around items-center px-1" style="--anc:#006b26;--abg:rgba(0,135,50,.15)">
+  <button class="nav-btn flex flex-col items-center justify-center text-gray-400 px-2 py-1 active:scale-90 transition-all" data-page="home" onclick="navigateTo('home')"><span class="material-symbols-outlined text-[22px]">dashboard</span><span class="text-[10px] font-semibold mt-0.5">Home</span></button>
+  <button class="nav-btn flex flex-col items-center justify-center text-gray-400 px-2 py-1 active:scale-90 transition-all" data-page="generate" onclick="navigateTo('generate')"><span class="material-symbols-outlined text-[22px]">casino</span><span class="text-[10px] font-semibold mt-0.5">Generate</span></button>
+  <button class="nav-btn flex flex-col items-center justify-center text-gray-400 px-2 py-1 active:scale-90 transition-all" data-page="draws" onclick="navigateTo('draws')"><span class="material-symbols-outlined text-[22px]">emoji_events</span><span class="text-[10px] font-semibold mt-0.5">Draws</span></button>
+  <button class="nav-btn flex flex-col items-center justify-center text-gray-400 px-2 py-1 active:scale-90 transition-all" data-page="analytics" onclick="navigateTo('analytics')"><span class="material-symbols-outlined text-[22px]">query_stats</span><span class="text-[10px] font-semibold mt-0.5">Analytics</span></button>
+  <button class="nav-btn flex flex-col items-center justify-center text-gray-400 px-2 py-1 active:scale-90 transition-all" data-page="settings" onclick="navigateTo('settings')"><span class="material-symbols-outlined text-[22px]">settings</span><span class="text-[10px] font-semibold mt-0.5">Settings</span></button>
+</nav>
+
+<script>
+// ==================== I18N ====================
+const LANGS=['pt','es','en'];
+const I18N={
+pt:{tagline:"Sorte, calculada com precisao.",generate_games:"Gerar Jogos",generate_desc:"Combine sua intuicao com analise estatistica.",generate_now:"Gerar Agora",statistics:"Estatisticas",ball_analysis:"Juegos generados",history:"Historico",my_games:"Meus jogos",settings:"Configuracoes",last_result:"Ultimo Sorteo",configure_game:"Configurar Jogo",define_params:"Defina seus parametros.",num_games:"Juegos",nums_per_game:"Numeros por jogo",advanced_gen:"Generador Avanzado",max_consec:"Max consecutivos",exclude_nums:"Excluir numeros",include_fav:"Incluir favoritos",avoid_repeats:"Evitar repetir juegos",avoid_recent:"Evitar numeros recientes",randomness:"Aleatoriedad",generate:"Gerar",empty_hint:"Ajuste y clique em Gerar.",official_draws:"Sorteos Oficiales",draws_desc:"Resultados da Caixa",sync:"Sincronizar",deep_analytics:"Analisis Profundo",analytics_desc:"Tendencias historicas",configure_game:"Configurar Jogo",share_title:"Compartilhar",email:"Correo",copy_clip:"Copiar",export_title:"Exportar",add_note:"Nota",cancel:"Cancelar",save:"Guardar",disclaimer:"Combinaciones aleatorias con fins informativos. Los sorteos da Mega-Sena sao 100% aleatorios. Jogue com responsabilidade.",no_history:"Sin historial?",no_history_desc:"Tus numeros apareceran aqui.",generate_numbers:"Generar",user:"Usuario",theme:"Tema",language:"Idioma",export:"Exportar",backup:"Respaldo",restore:"Restaurar",clear_all:"Limpiar Todo",transparency:"Estos resultados provienen de la API oficial de Loterias Caixa. Las estadisticas son informativas y no predicen resultados."},
+es:{tagline:"Suerte, calculada con precision.",generate_games:"Generar Juegos",generate_desc:"Combina tu intuicion con analisis estadistico.",generate_now:"Generar Ahora",statistics:"Estadisticas",ball_analysis:"Juegos generados",history:"Historial",my_games:"Mis juegos",settings:"Configuracion",last_result:"Ultimo Sorteo",configure_game:"Configurar Juego",define_params:"Define tus parametros.",num_games:"Juegos",nums_per_game:"Numeros por juego",advanced_gen:"Generador Avanzado",max_consec:"Max consecutivos",exclude_nums:"Excluir numeros",include_fav:"Incluir favoritos",avoid_repeats:"Evitar repetir juegos",avoid_recent:"Evitar numeros recientes",randomness:"Aleatoriedad",generate:"Generar",empty_hint:"Ajusta y haz clic en Generar.",official_draws:"Sorteos Oficiales",draws_desc:"Resultados de Caixa",sync:"Sincronizar",deep_analytics:"Analisis Profundo",analytics_desc:"Tendencias historicas",share_title:"Compartir",email:"Correo",copy_clip:"Copiar",export_title:"Exportar",add_note:"Nota",cancel:"Cancelar",save:"Guardar",disclaimer:"Combinaciones aleatorias con fines informativos. Los sorteos de la Mega-Sena son 100% aleatorios. Juega con responsabilidad.",no_history:"Sin historial?",no_history_desc:"Tus numeros apareceran aqui.",generate_numbers:"Generar",user:"Usuario",theme:"Tema",language:"Idioma",export:"Exportar",backup:"Respaldo",restore:"Restaurar",clear_all:"Limpiar Todo",transparency:"Estos resultados provienen de la API oficial de Loterias Caixa. Las estadisticas son informativas y no predicen resultados."},
+en:{tagline:"Luck, calculated with precision.",generate_games:"Generate Games",generate_desc:"Combine intuition with statistical analysis.",generate_now:"Generate Now",statistics:"Statistics",ball_analysis:"Generated games",history:"History",my_games:"My Games",settings:"Settings",last_result:"Last Draw",configure_game:"Configure Game",define_params:"Set your parameters.",num_games:"Games",nums_per_game:"Numbers per game",advanced_gen:"Advanced Generator",max_consec:"Max consecutive",exclude_nums:"Exclude numbers",include_fav:"Include favorites",avoid_repeats:"Avoid repeating games",avoid_recent:"Avoid recent numbers",randomness:"Randomness",generate:"Generate",empty_hint:"Adjust and click Generate.",official_draws:"Official Draws",draws_desc:"Caixa Results",sync:"Sync",deep_analytics:"Deep Analytics",analytics_desc:"Historical trends",share_title:"Share",email:"Email",copy_clip:"Copy",export_title:"Export",add_note:"Note",cancel:"Cancel",save:"Save",disclaimer:"Random combinations for informational purposes. Mega-Sena draws are 100% random. Play responsibly.",no_history:"No history?",no_history_desc:"Your numbers will appear here.",generate_numbers:"Generate",user:"User",theme:"Theme",language:"Language",export:"Export",backup:"Backup",restore:"Restore",clear_all:"Clear All",transparency:"Results from the official Loterias Caixa API. Statistics are informational only and do not predict outcomes."}
+};
+let currentLang=localStorage.getItem('lumina_lang')||'pt';
+function t(k){return(I18N[currentLang]&&I18N[currentLang][k])||k}
+function applyLang(){document.documentElement.lang=currentLang==='pt'?'pt-BR':currentLang;document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));const n={pt:'Portugues',es:'Espanol',en:'English'};document.getElementById('current-lang-name').textContent=n[currentLang]||currentLang}
+function cycleLang(){const i=LANGS.indexOf(currentLang);currentLang=LANGS[(i+1)%LANGS.length];localStorage.setItem('lumina_lang',currentLang);applyLang();renderMyStats();renderHistory()}
+
+// ==================== DATA STORE ====================
+const STORE_KEY='lumina_data';
+function loadData(){try{return JSON.parse(localStorage.getItem(STORE_KEY))||{history:[],draws:[]}}catch{return{history:[],draws:[]}}}
+function saveData(d){localStorage.setItem(STORE_KEY,JSON.stringify(d))}
+function getDraws(){return loadData().draws||[]}
+function saveDraws(arr){const d=loadData();d.draws=arr;saveData(d)}
+
+// ==================== NAVIGATION ====================
+let currentPage='home';
+function navigateTo(page){
+  currentPage=page;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById('page-'+page);
+  if(el)el.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>{b.classList.remove('active-tab');b.classList.add('text-gray-400')});
+  const ab=document.querySelector(`.nav-btn[data-page="${page}"]`);
+  if(ab){ab.classList.add('active-tab');const i=ab.querySelector('.material-symbols-outlined');if(i)i.style.fontVariationSettings="'FILL' 1"}
+  document.querySelectorAll('.nav-btn:not(.active-tab) .material-symbols-outlined').forEach(i=>{i.style.fontVariationSettings="'FILL' 0"});
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(page==='history')renderHistory();
+  if(page==='stats')renderMyStats();
+  if(page==='home')renderLastDraw();
+  if(page==='draws')renderDraws();
+  if(page==='analytics')renderAnalytics();
+}
+
+// ==================== SLIDERS ====================
+document.getElementById('slider-games').oninput=e=>document.getElementById('val-games').textContent=e.target.value;
+document.getElementById('slider-numbers').oninput=e=>document.getElementById('val-numbers').textContent=e.target.value;
+document.getElementById('slider-consec').oninput=e=>document.getElementById('val-consec').textContent=e.target.value;
+document.getElementById('slider-random').oninput=e=>document.getElementById('val-random').textContent=e.target.value+'%';
+
+// ==================== PANEL ====================
+function togglePanel(id){document.getElementById(id).classList.toggle('hidden');const a=document.getElementById('adv-arrow');a.textContent=document.getElementById(id).classList.contains('hidden')?'expand_more':'expand_less'}
+
+// ==================== NUM GRIDS ====================
+let excludeNums=new Set(),favNums=new Set();
+function buildGrid(gId,dId,set){
+  const g=document.getElementById(gId);g.innerHTML='';
+  for(let i=1;i<=60;i++){const b=document.createElement('button');b.className='w-full aspect-square rounded-lg text-[10px] font-bold border border-gray-200 bg-white hover:bg-green-700 hover:text-white hover:border-green-700 transition-all active:scale-90';b.textContent=String(i).padStart(2,'0');b.onclick=()=>{set.has(i)?set.delete(i):set.add(i);updDisp(dId,set);render()};g.appendChild(b)}
+  function render(){g.querySelectorAll('button').forEach((b,i)=>{set.has(i+1)?b.classList.add('bg-green-700','text-white','border-green-700'):b.classList.remove('bg-green-700','text-white','border-green-700')})}
+}
+function updDisp(id,set){document.getElementById(id).innerHTML=[...set].sort((a,b)=>a-b).map(n=>`<span class="excl-num">${String(n).padStart(2,'0')}<button onclick="rmNum('${id}',${n})" class="ml-1 font-bold">&times;</button></span>`).join('')}
+function rmNum(dId,n){const set=dId==='exclude-display'?excludeNums:favNums;set.delete(n);updDisp(dId,set);const gId=dId==='exclude-display'?'exclude-grid':'fav-grid';document.getElementById(gId).querySelectorAll('button').forEach((b,i)=>{if(i+1===n)b.classList.remove('bg-green-700','text-white','border-green-700')})}
+buildGrid('exclude-grid','exclude-display',excludeNums);
+buildGrid('fav-grid','fav-display',favNums);
+
+// ==================== GENERATION ====================
+function rndNums(count,exclude=new Set()){const pool=[];for(let i=1;i<=60;i++)if(!exclude.has(i))pool.push(i);const s=new Set();let t=0;while(s.size<count&&t<1000){s.add(pool[Math.floor(Math.random()*pool.length)]);t++}return[...s].sort((a,b)=>a-b)}
+function checkConstraints(nums,cfg){
+  if(cfg.maxConsec>0){let mx=1,c=1;for(let i=1;i<nums.length;i++){if(nums[i]===nums[i-1]+1){c++;mx=Math.max(mx,c)}else c=1}if(mx>cfg.maxConsec)return false}
+  if(cfg.targetEven!=='auto'&&nums.filter(n=>n%2===0).length!==+cfg.targetEven)return false;
+  if(cfg.targetOdd!=='auto'&&nums.filter(n=>n%2!==0).length!==+cfg.targetOdd)return false;
+  if(cfg.targetLow!=='auto'&&nums.filter(n=>n<=30).length!==+cfg.targetLow)return false;
+  if(cfg.targetHigh!=='auto'&&nums.filter(n=>n>30).length!==+cfg.targetHigh)return false;
+  return true;
+}
+function generateGames(){
+  const nG=+document.getElementById('slider-games').value,nP=+document.getElementById('slider-numbers').value;
+  const c=document.getElementById('results-container');c.innerHTML='';
+  const cfg={maxConsec:+document.getElementById('slider-consec').value,targetEven:document.getElementById('sel-even').value,targetOdd:document.getElementById('sel-odd').value,targetLow:document.getElementById('sel-low').value,targetHigh:document.getElementById('sel-high').value,avoidRepeats:document.getElementById('chk-avoid-repeats').checked,avoidRecent:document.getElementById('chk-avoid-recent').checked};
+  const data=loadData();const recent=new Set();if(cfg.avoidRecent)data.history.slice(0,10).forEach(h=>h.numbers.forEach(n=>recent.add(n)));
+  const excl=new Set([...excludeNums,...recent]);
+  const exist=cfg.avoidRepeats?data.history.map(h=>h.numbers.join(',')):[];
+  const games=[];let att=0;
+  while(games.length<nG&&att<nG*50){att++;let nums=rndNums(nP,excl);if(!checkConstraints(nums,cfg))continue;if(cfg.avoidRepeats&&exist.includes(nums.join(',')))continue;if(!games.some(g=>g.numbers.join(',')===nums.join(',')))games.push({numbers:nums,date:new Date().toISOString(),favorite:false,note:''})}
+  games.forEach((g,i)=>c.appendChild(makeCard(i+1,g.numbers,g.favorite)));
+  games.forEach(g=>data.history.unshift(g));saveData(data);showToast(t('generate')+': '+games.length);
+}
+function makeCard(idx,nums,fav){
+  const card=document.createElement('div');card.className='bg-white rounded-2xl p-4 shadow-sm border border-gray-200 stagger-in';card.style.animationDelay=`${idx*.05}s`;
+  card.innerHTML=`<div class="flex justify-between items-center mb-3"><span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">#${String(idx).padStart(2,'0')}</span><div class="flex gap-1"><button class="p-1.5 text-gray-400 hover:text-green-700 active:scale-90 transition-colors" onclick="copyNums(this)"><span class="material-symbols-outlined text-[16px]">content_copy</span></button><button class="p-1.5 text-gray-400 hover:text-green-700 active:scale-90 transition-colors" onclick="openShare(this)"><span class="material-symbols-outlined text-[16px]">share</span></button><button class="p-1.5 ${fav?'text-yellow-400':'text-gray-400 hover:text-rose-400'} active:scale-90 transition-colors" onclick="togFav(this)"><span class="material-symbols-outlined text-[16px]" style="${fav?"font-variation-settings:'FILL' 1":''}">favorite</span></button></div></div><div class="flex flex-wrap gap-2">${nums.map((n,i)=>`<div class="draw-ball number-ball w-9 h-9 rounded-full flex items-center justify-center text-[14px] font-bold border border-gray-200 bg-gray-50 text-gray-800" style="animation-delay:${i*.07}s">${String(n).padStart(2,'0')}</div>`).join('')}</div>`;
+  card.dataset.numbers=JSON.stringify(nums);
+  setTimeout(()=>{const bs=card.querySelectorAll('.number-ball');if(bs.length){const li=Math.floor(Math.random()*bs.length);bs[li].classList.add('gold-ball');bs[li].classList.remove('bg-gray-50','text-gray-800')}},nums.length*70+250);
+  return card;
+}
+function copyNums(btn){const card=btn.closest('[data-numbers]');const nums=JSON.parse(card.dataset.numbers);navigator.clipboard.writeText(nums.map(n=>String(n).padStart(2,'0')).join(' - '));const i=btn.querySelector('.material-symbols-outlined');i.textContent='check';setTimeout(()=>i.textContent='content_copy',1500);showToast(t('copy_clip'))}
+let pendingShare=null;
+function openShare(btn){pendingShare=JSON.parse(btn.closest('[data-numbers]').dataset.numbers);openModal('share-modal')}
+function shareVia(p){if(!pendingShare)return;const txt=t('generate_games')+': '+pendingShare.map(n=>String(n).padStart(2,'0')).join(' - ');if(p==='whatsapp')window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');else if(p==='telegram')window.open('https://t.me/share/url?text='+encodeURIComponent(txt),'_blank');else if(p==='email')window.location='mailto:?subject=Santa Claus Fortune&body='+encodeURIComponent(txt);else{navigator.clipboard.writeText(txt);showToast(t('copy_clip'))}closeModal('share-modal')}
+function togFav(btn){const i=btn.querySelector('.material-symbols-outlined');const f=i.style.fontVariationSettings.includes("'FILL' 1");f?(i.style.fontVariationSettings="'FILL' 0",btn.classList.replace('text-yellow-400','text-gray-400')):(i.style.fontVariationSettings="'FILL' 1",btn.classList.replace('text-gray-400','text-yellow-400'))}
+
+// ==================== HISTORY ====================
+let noteIdx=-1;
+function renderHistory(){
+  const data=loadData(),c=document.getElementById('history-container'),e=document.getElementById('history-empty');c.innerHTML='';
+  if(!data.history.length){c.classList.add('hidden');e.classList.remove('hidden');e.classList.add('flex');return}
+  c.classList.remove('hidden');e.classList.add('hidden');e.classList.remove('flex');
+  const locale=currentLang==='pt'?'pt-BR':currentLang==='es'?'es-ES':'en-US';
+  data.history.forEach((item,idx)=>{
+    const d=new Date(item.date);const ds=d.toLocaleDateString(locale,{month:'short',day:'numeric',year:'numeric'})+' '+d.toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit'});
+    const card=document.createElement('div');card.className='bg-white rounded-xl p-3 shadow-sm border border-gray-200 animate-item';card.style.animationDelay=`${(idx%10)*30}ms`;
+    card.innerHTML=`<div class="flex justify-between items-start mb-2"><div><p class="text-[10px] font-bold uppercase tracking-widest ${item.favorite?'text-yellow-500':'text-gray-400'}">${item.favorite?'Favorito':'Mega-Sena'}</p><p class="font-semibold text-[13px]">${ds}</p></div><div class="flex gap-1"><button class="p-1 active:scale-90 ${item.favorite?'text-yellow-400':'text-gray-300 hover:text-yellow-400'}" onclick="togFavHist(${idx})"><span class="material-symbols-outlined text-[16px]" style="${item.favorite?"font-variation-settings:'FILL' 1":''}">star</span></button><button class="p-1 text-gray-300 hover:text-green-700 active:scale-90" onclick="openNoteModal(${idx})"><span class="material-symbols-outlined text-[16px]">edit_note</span></button><button class="p-1 text-gray-300 hover:text-red-500 active:scale-90" onclick="delHist(${idx},this)"><span class="material-symbols-outlined text-[16px]">delete</span></button></div></div><div class="flex flex-wrap gap-1.5">${item.numbers.map(n=>`<span class="w-8 h-8 rounded-full bg-green-700 text-white flex items-center justify-center text-[12px] font-bold">${String(n).padStart(2,'0')}</span>`).join('')}</div>${item.note?`<p class="mt-2 text-[11px] text-gray-500 bg-gray-50 rounded-lg px-2.5 py-1.5 italic">Nota: ${item.note}</p>`:''}`;
+    c.appendChild(card);
+  });
+}
+function togFavHist(i){const d=loadData();if(d.history[i]){d.history[i].favorite=!d.history[i].favorite;saveData(d);renderHistory()}}
+function delHist(i,btn){const card=btn.closest('.bg-white');card.style.transform='translateX(100px)';card.style.opacity='0';card.style.transition='all .3s';setTimeout(()=>{const d=loadData();d.history.splice(i,1);saveData(d);renderHistory()},300)}
+function filterHistory(){const term=document.getElementById('history-search').value.toLowerCase();document.querySelectorAll('#history-container>div').forEach(i=>{i.style.display=i.innerText.toLowerCase().includes(term)?'block':'none'})}
+function openNoteModal(i){noteIdx=i;document.getElementById('note-input').value=loadData().history[i]?.note||'';openModal('note-modal')}
+function saveNote(){if(noteIdx<0)return;const d=loadData();if(d.history[noteIdx]){d.history[noteIdx].note=document.getElementById('note-input').value;saveData(d);renderHistory()}closeModal('note-modal')}
+
+// ==================== OFFICIAL DRAWS ====================
+const API_BASE='https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena';
+let syncAbort=null;
+
+async function fetchDraw(num){
+  try{
+    const r=await fetch(API_BASE+'/'+num,{signal:syncAbort?syncAbort.signal:undefined});
+    if(!r.ok)return null;
+    const d=await r.json();
+    if(!d||d.erro)return null;
+    return{
+      concurso:d.concurso||num,
+      data:d.data,
+      dezenas:(d.dezenas||[]).map(Number).sort((a,b)=>a-b),
+      acumulou:d.acumulou,
+      ganhadores_6_acertos:d.ganhadores_6_acertos,
+      ganhadores_5_acertos:d.ganhadores_5_acertos,
+      ganhadores_4_acertos:d.ganhadores_4_acertos,
+      premiacao:d.premiacao||[],
+      cidade:d.cidade||'',
+      state:d.estado||'',
+      valorAcumulado:d.valorAcumuladoProximoConcurso,
+      arrecadacao:d.arrecadacao
+    };
+  }catch{return null}
+}
+
+async function syncDraws(){
+  const existing=getDraws();
+  const existingNums=new Set(existing.map(d=>d.concurso));
+  let maxExisting=existing.length?Math.max(...existing.map(d=>d.concurso)):0;
+  if(maxExisting===0)maxExisting=2649;
+  const progress=document.getElementById('sync-progress');
+  const bar=document.getElementById('sync-bar');
+  const status=document.getElementById('sync-status');
+  const icon=document.getElementById('sync-icon');
+  progress.classList.remove('hidden');
+  icon.textContent='hourglass_empty';
+  syncAbort=new AbortController();
+  const newDraws=[];let consecEmpty=0;
+  for(let i=maxExisting+1;i<=maxExisting+100&&consecEmpty<3;i++){
+    status.textContent=`Descargando concurso ${i}...`;
+    bar.style.width=`${((i-maxExisting)/100)*100}%`;
+    const d=await fetchDraw(i);
+    if(d&&!existingNums.has(d.concurso)){newDraws.push(d);consecEmpty=0}
+    else consecEmpty++;
+    await new Promise(r=>setTimeout(r,150));
+  }
+  if(newDraws.length){
+    const all=[...existing,...newDraws].sort((a,b)=>a.concurso-b.concurso);
+    saveDraws(all);
+    showToast(`${newDraws.length} concursos descargados!`);
+  }
+  icon.textContent='sync';
+  bar.style.width='100%';
+  status.textContent=`Sincronizado. ${newDraws.length} nuevos.`;
+  setTimeout(()=>progress.classList.add('hidden'),2000);
+  renderDraws();
+}
+
+let drawFilter='all';
+function filterDraws(f,btn){
+  drawFilter=f;
+  document.querySelectorAll('#draw-filters .filter-chip').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  renderDraws();
+}
+function filterDrawsBySearch(){renderDraws()}
+
+function renderDraws(){
+  let draws=getDraws();
+  const c=document.getElementById('draws-container');
+  const e=document.getElementById('draws-empty');
+  document.getElementById('draws-count-label').textContent=draws.length+' concursos';
+  if(!draws.length){c.innerHTML='';e.classList.remove('hidden');return}
+  e.classList.add('hidden');
+  const searchNum=+document.getElementById('draw-search').value;
+  if(searchNum)draws=draws.filter(d=>d.concurso===searchNum);
+  else if(drawFilter==='last10')draws=draws.slice(-10).reverse();
+  else if(drawFilter==='last50')draws=draws.slice(-50).reverse();
+  else if(drawFilter==='thisYear'){const yr=new Date().getFullYear();draws=draws.filter(d=>d.data&&d.data.includes(String(yr))).reverse()}
+  else draws=[...draws].reverse();
+  c.innerHTML=draws.map(d=>{
+    const balls=d.dezenas.map(n=>`<span class="w-8 h-8 rounded-full bg-green-700 text-white flex items-center justify-center text-[12px] font-bold">${String(n).padStart(2,'0')}</span>`).join('');
+    return`<div class="draw-row cursor-pointer" onclick='openDrawDetail(${JSON.stringify(d.concurso)})'><div class="flex-1 min-w-0"><div class="flex items-center gap-2 mb-1.5"><span class="text-[14px] font-bold text-green-700">#${d.concurso}</span><span class="text-[11px] text-gray-400">${d.data||'--'}</span>${d.cidade?`<span class="text-[10px] text-gray-400">- ${d.cidade}</span>`:''}</div><div class="flex flex-wrap gap-1.5">${balls}</div><div class="flex flex-wrap gap-1.5 mt-1.5">${d.acumulou?'<span class="pill bg-yellow-100 text-yellow-700">Acumulou</span>':''}${d.ganhadores_6_acertos>0?`<span class="pill bg-green-100 text-green-700">${d.ganhadores_6_acertos} ganhador(es)</span>`:''}</div></div><span class="material-symbols-outlined text-gray-300 text-[18px]">chevron_right</span></div>`;
+  }).join('');
+}
+
+let currentDrawDetail=null;
+function openDrawDetail(concurso){
+  const draws=getDraws();
+  const draw=draws.find(d=>d.concurso===concurso);
+  if(!draw)return;
+  currentDrawDetail=draw;
+  document.getElementById('detail-concurso').textContent='Concurso #'+draw.concurso;
+  document.getElementById('detail-date').textContent=draw.data||'Fecha no disponible';
+  document.getElementById('detail-balls').innerHTML=draw.dezenas.map((n,i)=>`<div class="draw-ball number-ball w-12 h-12 rounded-full flex items-center justify-center text-[18px] font-bold bg-green-700 text-white shadow-lg border-2 border-green-800" style="animation-delay:${i*.08}s">${String(n).padStart(2,'0')}</div>`).join('');
+  // Tags
+  const tags=[];
+  if(draw.acumulou)tags.push('<span class="pill bg-yellow-100 text-yellow-700">Acumulou!</span>');
+  if(draw.ganhadores_6_acertos>0)tags.push(`<span class="pill bg-green-100 text-green-700">${draw.ganhadores_6_acertos} Ganhou!</span>`);
+  const evens=draw.dezenas.filter(n=>n%2===0).length;
+  const odds=draw.dezenas.length-evens;
+  tags.push(`<span class="pill bg-gray-100 text-gray-600">${evens}P ${odds}I</span>`);
+  const low=draw.dezenas.filter(n=>n<=30).length;
+  tags.push(`<span class="pill bg-gray-100 text-gray-600">${low}B ${draw.dezenas.length-low}A</span>`);
+  const sum=draw.dezenas.reduce((a,b)=>a+b,0);
+  tags.push(`<span class="pill bg-gray-100 text-gray-600">Suma: ${sum}</span>`);
+  let consec=0;for(let i=1;i<draw.dezenas.length;i++)if(draw.dezenas[i]===draw.dezenas[i-1]+1)consec++;
+  if(consec>0)tags.push(`<span class="pill bg-purple-100 text-purple-700">${consec} consecutivo(s)</span>`);
+  document.getElementById('detail-tags').innerHTML=tags.join('');
+  // Info cards
+  const infoCards=[];
+  if(draw.arrecadacao)infoCards.push({icon:'payments',label:'Recaudacion',value:'R$ '+draw.arrecadacao,color:'green'});
+  if(draw.valorAcumulado)infoCards.push({icon:'savings',label:'Proximo Acumulado',value:'R$ '+draw.valorAcumulado,color:'amber'});
+  if(draw.ganhadores_5_acertos!==undefined)infoCards.push({icon:'group',label:'5 Acertos',value:(draw.ganhadores_5_acertos||0)+' ganhadores',color:'blue'});
+  if(draw.ganhadores_4_acertos!==undefined)infoCards.push({icon:'group',label:'4 Acertos',value:(draw.ganhadores_4_acertos||0)+' ganhadores',color:'purple'});
+  document.getElementById('detail-info-cards').innerHTML=infoCards.map(c=>`<div class="bg-${c.color}-50 rounded-xl p-3 border border-${c.color}-100"><div class="flex items-center gap-2 mb-1"><span class="material-symbols-outlined text-${c.color}-500 text-[16px]">${c.icon}</span><span class="text-[11px] font-semibold text-gray-500 uppercase">${c.label}</span></div><p class="text-[15px] font-bold text-gray-800">${c.value}</p></div>`).join('');
+  // Prizes table
+  const prizes=draw.premiacao||[];
+  if(prizes.length){
+    document.getElementById('detail-prizes').innerHTML=`<table class="w-full text-[12px]"><thead><tr class="bg-gray-100"><th class="p-2 text-left font-semibold">Acertos</th><th class="p-2 text-left font-semibold">Ganhadores</th><th class="p-2 text-right font-semibold">Premio</th></tr></thead><tbody>${prizes.map(p=>`<tr class="border-t border-gray-200"><td class="p-2 font-semibold">${p.faixa||'-'}</td><td class="p-2">${p.quantidadeGanhadores||0}</td><td class="p-2 text-right font-semibold text-green-700">R$ ${p.valorPremio||'0'}</td></tr>`).join('')}</tbody></table>`;
+  }else{
+    document.getElementById('detail-prizes').innerHTML='<p class="p-3 text-[12px] text-gray-400 text-center">Sin datos de premiacion</p>';
+  }
+  // Location
+  const locSection=document.getElementById('detail-location-section');
+  if(draw.cidade||draw.state){
+    locSection.classList.remove('hidden');
+    document.getElementById('detail-location').innerHTML=`<p class="text-[14px] font-semibold text-gray-800">${draw.cidade||'--'}</p><p class="text-[12px] text-gray-500">${draw.state||''}</p>`;
+  }else{
+    locSection.classList.add('hidden');
+  }
+  openModal('draw-detail-modal');
+}
+
+function shareDrawDetail(){
+  if(!currentDrawDetail)return;
+  const d=currentDrawDetail;
+  const txt=`Santa Claus Fortune - Concurso #${d.concurso}\nFecha: ${d.data}\nNumeros: ${d.dezenas.map(n=>String(n).padStart(2,'0')).join(' - ')}${d.acumulou?'\nAcumulou!':''}${d.cidade?'\nSede: '+d.cidade:''}`;
+  if(navigator.share){navigator.share({title:'Santa Claus Fortune',text:txt})}
+  else{navigator.clipboard.writeText(txt);showToast('Copiado!')}
+}
+function copyDrawDetail(){
+  if(!currentDrawDetail)return;
+  const d=currentDrawDetail;
+  const txt=`#${d.concurso} | ${d.data} | ${d.dezenas.map(n=>String(n).padStart(2,'0')).join(' - ')}`;
+  navigator.clipboard.writeText(txt);showToast('Copiado!');
+}
+
+// ==================== DEEP ANALYTICS ====================
+let analyticsFilter={from:0,to:99999};
+function applyAnalyticsFilter(){
+  analyticsFilter.from=+document.getElementById('filter-from').value||0;
+  analyticsFilter.to=+document.getElementById('filter-to').value||99999;
+  renderAnalytics();
+}
+function switchAnalyticsTab(tab,btn){
+  document.querySelectorAll('.analytics-tab').forEach(t=>t.classList.add('hidden'));
+  document.getElementById('tab-'+tab).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+}
+
+function renderAnalytics(){
+  const draws=getDraws().filter(d=>d.concurso>=analyticsFilter.from&&d.concurso<=analyticsFilter.to);
+  const empty=document.getElementById('analytics-empty');
+  const content=document.getElementById('analytics-content');
+  if(draws.length<2){empty.classList.remove('hidden');content.classList.add('hidden');return}
+  empty.classList.add('hidden');content.classList.remove('hidden');
+  const allNums=draws.flatMap(d=>d.dezenas);
+  const freq={};allNums.forEach(n=>freq[n]=(freq[n]||0)+1);
+  const sorted=Object.entries(freq).sort((a,b)=>b[1]-a[1]);
+  const maxF=sorted[0][1];
+
+  // Top 10 hot
+  document.getElementById('deep-hot10').innerHTML=sorted.slice(0,10).map(([n,c])=>{
+    const pct=Math.round(c/maxF*100);
+    return`<div class="flex flex-col items-center gap-1"><div class="relative h-20 w-6 bg-gray-100 rounded-full flex items-end overflow-hidden"><div class="w-full rounded-full bar-grow-x bg-green-700" style="width:${pct}%"></div></div><span class="w-7 h-7 flex items-center justify-center rounded-full text-[10px] font-bold bg-green-700 text-white">${String(n).padStart(2,'0')}</span><span class="text-[9px] text-gray-500">${c}x</span></div>`}).join('');
+
+  // Top 10 cold
+  const coldSorted=[...sorted].reverse();
+  document.getElementById('deep-cold10').innerHTML=coldSorted.slice(0,10).map(([n,c])=>{
+    return`<div class="flex flex-col items-center gap-1"><div class="relative h-20 w-6 bg-gray-100 rounded-full flex items-end overflow-hidden"><div class="w-full rounded-full bar-grow-x bg-blue-300" style="width:${maxF?Math.round(c/maxF*100):0}%"></div></div><span class="w-7 h-7 flex items-center justify-center rounded-full text-[10px] font-bold bg-blue-100 text-blue-600">${String(n).padStart(2,'0')}</span><span class="text-[9px] text-gray-500">${c}x</span></div>`}).join('');
+
+  // Full freq table
+  const all60=Array.from({length:60},(_,i)=>i+1);
+  document.getElementById('deep-freq-table').innerHTML=all60.map(n=>{
+    const c=freq[n]||0;const pct=maxF?Math.round(c/maxF*100):0;
+    return`<div class="flex items-center gap-1.5 text-[11px]"><span class="w-6 text-right font-bold">${String(n).padStart(2,'0')}</span><div class="flex-1 h-[5px] bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-green-700 rounded-full" style="width:${pct}%"></div></div><span class="w-5 text-right text-gray-500">${c}</span></div>`}).join('');
+
+  // Time since last appearance
+  document.getElementById('deep-since-last').innerHTML=all60.map(n=>{
+    let since=-1;for(let i=draws.length-1;i>=0;i--){if(draws[i].dezenas.includes(n)){since=draws.length-1-i;break}}
+    const cls=since>30?'bg-red-100 text-red-600':since>15?'bg-orange-100 text-orange-600':since>=0?'bg-green-100 text-green-700':'bg-gray-100 text-gray-400';
+    return`<div class="flex flex-col items-center p-1.5 rounded-lg ${cls}"><span class="text-[10px] font-bold">${String(n).padStart(2,'0')}</span><span class="text-[9px]">${since>=0?since+'d':'--'}</span></div>`}).join('');
+
+  // Patterns - Odd/Even
+  const evens=allNums.filter(n=>n%2===0).length;const evenPct=Math.round(evens/allNums.length*100);
+  document.getElementById('deep-even-pct').textContent=evenPct+'%';
+  document.getElementById('deep-odd-pct').textContent=(100-evenPct)+'%';
+  document.getElementById('deep-even-circle').setAttribute('stroke-dasharray',`${evenPct},100`);
+  document.getElementById('deep-odd-circle').setAttribute('stroke-dasharray',`${100-evenPct},100`);
+
+  // Low/High
+  const lowPct=Math.round(allNums.filter(n=>n<=30).length/allNums.length*100);
+  document.getElementById('deep-low-pct').textContent=lowPct+'%';
+  document.getElementById('deep-high-pct').textContent=(100-lowPct)+'%';
+
+  // Decades
+  const decades=[[],[],[],[],[],[]];allNums.forEach(n=>decades[Math.min(Math.floor((n-1)/10),5)].push(n));
+  const dL=['01-10','11-20','21-30','31-40','41-50','51-60'];
+  document.getElementById('deep-decade-chart').innerHTML=decades.map((d,i)=>{
+    const pct=Math.round(d.length/allNums.length*100);
+    return`<div class="space-y-1"><div class="flex justify-between text-[11px] font-semibold"><span>${dL[i]}</span><span>${pct}%</span></div><div class="h-2 w-full bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-purple-500 bar-grow-x" style="width:${pct}%"></div></div></div>`}).join('');
+
+  // Avg sum
+  const sums=draws.map(d=>d.dezenas.reduce((a,b)=>a+b,0));
+  document.getElementById('deep-avg-sum').textContent=Math.round(sums.reduce((a,b)=>a+b,0)/sums.length);
+
+  // Avg consecutive pairs
+  const consecCounts=draws.map(d=>{let c=0;for(let i=1;i<d.dezenas.length;i++)if(d.dezenas[i]===d.dezenas[i-1]+1)c++;return c});
+  document.getElementById('deep-avg-consec').textContent=(consecCounts.reduce((a,b)=>a+b,0)/consecCounts.length).toFixed(1);
+
+  // Top pairs
+  const pairCount={};
+  draws.forEach(d=>{for(let i=0;i<d.dezenas.length;i++)for(let j=i+1;j<d.dezenas.length;j++){const k=d.dezenas[i]+'-'+d.dezenas[j];pairCount[k]=(pairCount[k]||0)+1}});
+  const topPairs=Object.entries(pairCount).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  document.getElementById('deep-top-pairs').innerHTML=topPairs.map(([k,c])=>{
+    const[n1,n2]=k.split('-');
+    return`<div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-[11px] font-bold">${n1}</span><span class="text-[11px] text-gray-400">+</span><span class="w-7 h-7 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-[11px] font-bold">${n2}</span></div><span class="text-[12px] font-semibold text-gray-600">${c} veces</span></div>`}).join('');
+
+  // Consecutive compare
+  let repeated=0;
+  const compareItems=[];
+  for(let i=1;i<draws.length;i++){
+    const prev=new Set(draws[i-1].dezenas);
+    const rep=draws[i].dezenas.filter(n=>prev.has(n));
+    if(rep.length>0){compareItems.push({con:draws[i].concurso,nums:rep});repeated++}
+  }
+  const repPct=draws.length>1?Math.round(repeated/(draws.length-1)*100):0;
+  document.getElementById('deep-consecutive-compare').innerHTML=`<div class="text-[13px] font-semibold mb-2">${repPct}% de sorteos tienen numeros repetidos del anterior</div>`+compareItems.slice(-10).reverse().map(c=>`<div class="text-[11px] text-gray-500">#${c.con}: ${c.nums.map(n=>String(n).padStart(2,'0')).join(', ')}</div>`).join('');
+
+  // Sum trend (last 50)
+  const last50=draws.slice(-50);
+  const maxSum=Math.max(...last50.map(d=>d.dezenas.reduce((a,b)=>a+b,0)));
+  document.getElementById('deep-sum-trend').innerHTML=last50.map(d=>{
+    const s=d.dezenas.reduce((a,b)=>a+b,0);const h=Math.round(s/maxSum*100);
+    return`<div class="flex-1 bg-green-700 rounded-t" style="height:${h}%" title="#${d.concurso}: ${s}"></div>`}).join('');
+
+  // Recent hot (last 20)
+  const last20=draws.slice(-20).flatMap(d=>d.dezenas);
+  const rFreq={};last20.forEach(n=>rFreq[n]=(rFreq[n]||0)+1);
+  const rSorted=Object.entries(rFreq).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  document.getElementById('deep-recent-hot').innerHTML=rSorted.map(([n,c])=>`<span class="inline-flex items-center gap-1 bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full text-[12px] font-bold"><span class="w-5 h-5 rounded-full bg-orange-500 text-white flex items-center justify-center text-[9px]">${n}</span>${c}x</span>`).join('');
+}
+
+// ==================== MY STATS ====================
+function renderMyStats(){
+  const data=loadData();const all=data.history.flatMap(h=>h.numbers);
+  if(!all.length){document.getElementById('my-hot-chart').innerHTML=`<p class="col-span-5 text-center text-gray-400 text-[12px]">Sin juegos aun.</p>`;return}
+  const freq={};all.forEach(n=>freq[n]=(freq[n]||0)+1);const sorted=Object.entries(freq).sort((a,b)=>b[1]-a[1]);const mx=sorted[0][1];
+  document.getElementById('my-hot-chart').innerHTML=sorted.slice(0,5).map(([n,c])=>{
+    const pct=Math.round(c/mx*100);return`<div class="flex flex-col items-center gap-1"><div class="relative h-24 w-6 bg-gray-100 rounded-full flex items-end overflow-hidden"><div class="w-full rounded-full bar-grow-x bg-green-700" style="width:${pct}%"></div></div><span class="w-7 h-7 flex items-center justify-center rounded-full text-[10px] font-bold bg-green-700 text-white">${String(n).padStart(2,'0')}</span></div>`}).join('');
+  const evens=all.filter(n=>n%2===0).length;const ep=Math.round(evens/all.length*100);
+  document.getElementById('my-even-pct').textContent=ep+'%';document.getElementById('my-odd-pct').textContent=(100-ep)+'%';
+  document.getElementById('my-even-circle').setAttribute('stroke-dasharray',`${ep},100`);document.getElementById('my-odd-circle').setAttribute('stroke-dasharray',`${100-ep},100`);
+  const decades=[[],[],[],[],[],[]];all.forEach(n=>decades[Math.min(Math.floor((n-1)/10),5)].push(n));
+  const dL=['01-10','11-20','21-30','31-40','41-50','51-60'];
+  document.getElementById('my-decade-chart').innerHTML=decades.map((d,i)=>{const pct=Math.round(d.length/all.length*100);return`<div class="space-y-1"><div class="flex justify-between text-[11px] font-semibold"><span>${dL[i]}</span><span>${pct}%</span></div><div class="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-green-700 bar-grow-x" style="width:${pct}%"></div></div></div>`}).join('');
+  const sums=data.history.map(h=>h.numbers.reduce((a,b)=>a+b,0));document.getElementById('my-avg-sum').textContent=Math.round(sums.reduce((a,b)=>a+b,0)/sums.length);
+}
+
+// ==================== LAST DRAW ====================
+function renderLastDraw(){
+  const draws=getDraws();const con=document.getElementById('last-draw-concurso');const balls=document.getElementById('last-draw-balls');
+  if(draws.length){const ld=draws[draws.length-1];con.textContent='Concurso '+ld.concurso;balls.innerHTML=ld.dezenas.map(n=>`<div class="w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center text-[13px] font-bold shadow-sm">${String(n).padStart(2,'0')}</div>`).join('')}
+  else{con.textContent='--';balls.innerHTML='<span class="text-[12px] text-gray-400">Sincronice sorteos</span>'}
+}
+
+// ==================== EXPORT ====================
+function exportAs(fmt){
+  const data=loadData();if(!data.history.length){showToast('Sin datos');closeModal('export-modal');return}
+  let content,mime,ext;
+  if(fmt==='csv'){content='Fecha,Numeros,Favorito,Nota\n'+data.history.map(h=>`"${new Date(h.date).toLocaleString()}","${h.numbers.map(n=>String(n).padStart(2,'0')).join('-')}","${h.favorite?'Si':'No'}","${(h.note||'').replace(/"/g,'""')}"`).join('\n');mime='text/csv';ext='csv'}
+  else if(fmt==='txt'){content='LUMINA FORTUNE - MEGA-SENA\n\n'+data.history.map((h,i)=>`#${i+1} | ${new Date(h.date).toLocaleString()}\n${h.numbers.map(n=>String(n).padStart(2,'0')).join(' - ')}${h.favorite?' [FAV]':''}${h.note?'\nNota: '+h.note:''}\n`).join('\n');mime='text/plain';ext='txt'}
+  else if(fmt==='pdf'){const w=window.open('','_blank');w.document.write('<html><head><style>body{font-family:Arial;padding:30px}h1{color:#006b26}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px;font-size:13px}</style></head><body><h1>Santa Claus Fortune</h1><table><tr><th>#</th><th>Fecha</th><th>Numeros</th></tr>'+data.history.map((h,i)=>`<tr><td>${i+1}</td><td>${new Date(h.date).toLocaleString()}</td><td>${h.numbers.map(n=>String(n).padStart(2,'0')).join(' - ')}</td></tr>`).join('')+'</table></body></html>');w.document.close();w.print();closeModal('export-modal');return}
+  else{content=JSON.stringify(data,null,2);mime='application/json';ext='json'}
+  const blob=new Blob([content],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`lumina.${ext}`;a.click();URL.revokeObjectURL(url);closeModal('export-modal');showToast('Exportado '+ext.toUpperCase());
+}
+
+// ==================== BACKUP/RESTORE ====================
+function backupData(){exportAs('json')}
+function restoreData(){document.getElementById('restore-file').click()}
+function handleRestore(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(d.history){saveData(d);renderHistory();renderMyStats();renderLastDraw();renderDraws();showToast('Restaurado!')}else showToast('Formato invalido')}catch{showToast('Error')}};r.readAsText(f);e.target.value=''}
+
+// ==================== SETTINGS ====================
+function toggleTheme(){const h=document.documentElement;h.classList.contains('dark')?(h.classList.add('light'),h.classList.remove('dark')):(h.classList.add('dark'),h.classList.remove('light'));localStorage.setItem('lumina_theme',h.classList.contains('dark')?'dark':'light')}
+function loadTheme(){if(localStorage.getItem('lumina_theme')==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');document.getElementById('theme-toggle').checked=true}}
+function clearAllData(){if(confirm('Eliminar todo?')){localStorage.removeItem(STORE_KEY);renderHistory();renderMyStats();renderLastDraw();renderDraws();showToast('Limpiado')}}
+
+// ==================== UI ====================
+function openModal(id){document.getElementById(id).classList.add('active')}
+function closeModal(id){document.getElementById(id).classList.remove('active')}
+function showToast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;document.getElementById('toast-container').appendChild(el);setTimeout(()=>el.remove(),2500)}
+
+// ==================== INIT ====================
+loadTheme();applyLang();renderLastDraw();navigateTo('home');
+
+// ==================== PWA SERVICE WORKER ====================
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>console.log('SW registered')).catch(e=>console.log('SW error',e))}
+
+// ==================== GOOGLE LOGIN ====================
+let googleUser = null;
+let googleReady = false;
+
+function saveGoogleClientId(){
+  const cid = document.getElementById('setup-google-cid').value.trim();
+  const statusEl = document.getElementById('setup-status');
+  if(!cid){ statusEl.textContent = 'Pega tu Client ID'; statusEl.className = 'text-[12px] text-center text-red-500'; statusEl.classList.remove('hidden'); return; }
+  if(!cid.includes('.apps.googleusercontent.com')){ statusEl.textContent = 'Client ID invalido. Debe terminar en .apps.googleusercontent.com'; statusEl.className = 'text-[12px] text-center text-red-500'; statusEl.classList.remove('hidden'); return; }
+  localStorage.setItem('lumina_google_cid', cid);
+  statusEl.textContent = 'Guardado! Reiniciando Google...';
+  statusEl.className = 'text-[12px] text-center text-green-600 font-semibold';
+  statusEl.classList.remove('hidden');
+  setTimeout(() => {
+    closeModal('google-setup-modal');
+    googleReady = false;
+    initGoogleLogin();
+    setTimeout(triggerGoogleLogin, 600);
+    showToast('Google Login configurado!');
+  }, 1000);
+}
+
+function initGoogleLogin(){
+  try{
+    if(typeof google === 'undefined' || !google.accounts){ setTimeout(initGoogleLogin, 500); return; }
+    google.accounts.id.initialize({
+      client_id: getGoogleClientId(),
+      callback: handleGoogleCredential,
+      auto_select: true,
+      cancel_on_tap_outside: true
+    });
+    googleReady = true;
+    console.log('Google Identity Services ready');
+  }catch(e){ console.log('Google GIS error:', e); setTimeout(initGoogleLogin, 1000); }
+}
+
+function getGoogleClientId(){ return localStorage.getItem('lumina_google_cid') || ''; }
+
+function triggerGoogleLogin(){
+  const cid = getGoogleClientId();
+  if(!cid){
+    openModal('google-setup-modal');
+    return;
+  }
+  if(!googleReady){
+    showToast('Conectando con Google...');
+    initGoogleLogin();
+    if(!googleReady) setTimeout(triggerGoogleLogin, 800);
+    return;
+  }
+  try{
+    google.accounts.id.prompt((notification) => {
+      console.log('Google prompt:', notification.getMomentType && notification.getMomentType());
+    });
+  }catch(e){
+    console.log('Google prompt error:', e);
+    showToast('Error. Verifica tu Client ID en Settings.');
+  }
+}
+
+function handleGoogleCredential(response){
+  try{
+    const payload = JSON.parse(atob(response.credential.split('.')[1]));
+    googleUser = {
+      id: payload.sub,
+      name: payload.name,
+      email: payload.email,
+      picture: payload.picture,
+      provider: 'google',
+      created: new Date().toISOString()
+    };
+    localStorage.setItem('lumina_google_user', JSON.stringify(googleUser));
+    showToast('Bienvenido, ' + googleUser.name);
+    showApp();
+  }catch(e){ console.log('Credential error:', e); showToast('Error al autenticar'); }
+}
+
+// ==================== EMAIL/AUTH ====================
+function getAccounts(){ return JSON.parse(localStorage.getItem('lumina_accounts') || '[]'); }
+function saveAccounts(a){ localStorage.setItem('lumina_accounts', JSON.stringify(a)); }
+
+function switchAuthTab(tab){
+  const isLogin = tab === 'login';
+  document.getElementById('tab-login').className = isLogin ? 'flex-1 py-2.5 rounded-xl text-[14px] font-semibold bg-green-700 text-white shadow-sm transition-all' : 'flex-1 py-2.5 rounded-xl text-[14px] font-semibold text-gray-500 transition-all';
+  document.getElementById('tab-register').className = !isLogin ? 'flex-1 py-2.5 rounded-xl text-[14px] font-semibold bg-green-700 text-white shadow-sm transition-all' : 'flex-1 py-2.5 rounded-xl text-[14px] font-semibold text-gray-500 transition-all';
+  document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+  document.getElementById('form-register').classList.toggle('hidden', isLogin);
+  document.getElementById('login-error').classList.add('hidden');
+  document.getElementById('register-error').classList.add('hidden');
+}
+
+function togglePassVisibility(id, btn){
+  const inp = document.getElementById(id);
+  const isPass = inp.type === 'password';
+  inp.type = isPass ? 'text' : 'password';
+  btn.innerHTML = `<span class="material-symbols-outlined text-[20px]">${isPass ? 'visibility' : 'visibility_off'}</span>`;
+}
+
+function validateEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+function loginWithEmail(){
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pass = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-error');
+  errEl.classList.add('hidden');
+  if(!email || !pass){ errEl.textContent = 'Completa todos los campos'; errEl.classList.remove('hidden'); return; }
+  if(!validateEmail(email)){ errEl.textContent = 'Correo invalido'; errEl.classList.remove('hidden'); return; }
+  const accounts = getAccounts();
+  const acc = accounts.find(a => a.email === email);
+  if(!acc){ errEl.textContent = 'Cuenta no encontrada. Registrate primero.'; errEl.classList.remove('hidden'); return; }
+  if(acc.password !== pass){ errEl.textContent = 'Contrasena incorrecta'; errEl.classList.remove('hidden'); return; }
+  googleUser = { id: acc.id, name: acc.name, email: acc.email, picture: acc.picture || '', provider: 'email', created: acc.created };
+  localStorage.setItem('lumina_google_user', JSON.stringify(googleUser));
+  showToast('Bienvenido, ' + acc.name);
+  showApp();
+}
+
+function registerWithEmail(){
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim().toLowerCase();
+  const pass = document.getElementById('reg-pass').value;
+  const pass2 = document.getElementById('reg-pass2').value;
+  const errEl = document.getElementById('register-error');
+  errEl.classList.add('hidden');
+  if(!name || !email || !pass || !pass2){ errEl.textContent = 'Completa todos los campos'; errEl.classList.remove('hidden'); return; }
+  if(!validateEmail(email)){ errEl.textContent = 'Correo invalido'; errEl.classList.remove('hidden'); return; }
+  if(pass.length < 6){ errEl.textContent = 'Minimo 6 caracteres'; errEl.classList.remove('hidden'); return; }
+  if(pass !== pass2){ errEl.textContent = 'Las contrasenas no coinciden'; errEl.classList.remove('hidden'); return; }
+  const accounts = getAccounts();
+  if(accounts.find(a => a.email === email)){ errEl.textContent = 'Este correo ya esta registrado. Inicia sesion.'; errEl.classList.remove('hidden'); return; }
+  const newAcc = { id: 'email_' + Date.now(), name, email, password: pass, picture: '', provider: 'email', created: new Date().toISOString() };
+  accounts.push(newAcc);
+  saveAccounts(accounts);
+  googleUser = { id: newAcc.id, name: newAcc.name, email: newAcc.email, picture: '', provider: 'email', created: newAcc.created };
+  localStorage.setItem('lumina_google_user', JSON.stringify(googleUser));
+  showToast('Cuenta creada! Bienvenido, ' + name);
+  showApp();
+}
+
+// ==================== APP FLOW ====================
+function showApp(){
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app-main').classList.remove('hidden');
+  document.getElementById('app-main').classList.add('flex','flex-col','min-h-screen');
+  updateHeaderUser();
+}
+
+function updateHeaderUser(){
+  const h = document.getElementById('header-avatar');
+  const sa = document.getElementById('settings-avatar-lg');
+  const sn = document.getElementById('settings-user-name-lg');
+  const se = document.getElementById('settings-user-email-lg');
+  const sp = document.getElementById('settings-user-provider');
+  if(!googleUser) return;
+  const initial = (googleUser.name||'?')[0].toUpperCase();
+  if(googleUser.picture){
+    if(h) h.innerHTML = `<img src="${googleUser.picture}" class="w-full h-full rounded-full object-cover" referrerpolicy="no-referrer"/>`;
+    if(sa) sa.innerHTML = `<img src="${googleUser.picture}" class="w-full h-full rounded-full object-cover" referrerpolicy="no-referrer"/>`;
+  }else{
+    if(h) h.innerHTML = `<span class="text-white font-bold text-[14px]">${initial}</span>`;
+    if(sa) sa.innerHTML = `<span class="text-white font-bold text-[24px]">${initial}</span>`;
+  }
+  if(sn) sn.textContent = googleUser.name || 'Usuario';
+  if(se) se.textContent = googleUser.email || '';
+  if(sp) sp.textContent = googleUser.provider === 'google' ? 'Google' : 'Email';
+}
+
+function skipLogin(){
+  googleUser = null;
+  showApp();
+}
+
+function logoutGoogle(){
+  if(typeof google !== 'undefined' && google.accounts){ try{ google.accounts.id.disableAutoSelect(); }catch(e){} }
+  googleUser = null;
+  googleReady = false;
+  localStorage.removeItem('lumina_google_user');
+  document.getElementById('app-main').classList.add('hidden');
+  document.getElementById('app-main').classList.remove('flex','flex-col','min-h-screen');
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('login-email').value = '';
+  document.getElementById('login-pass').value = '';
+  initGoogleLogin();
+}
+
+function checkExistingLogin(){
+  const saved = localStorage.getItem('lumina_google_user');
+  if(saved){ try{ googleUser = JSON.parse(saved); showApp(); }catch(e){ initGoogleLogin(); } }
+  else{ initGoogleLogin(); }
+}
+
+setTimeout(checkExistingLogin, 500);
+</script>
+</div><!-- /app-main -->
+</body>
+</html>
